@@ -1,0 +1,92 @@
+# ============================================================
+# docker-compose.yml — Pattern Arena
+#
+# ARCHITETTURA DEI SERVIZI:
+#   db       → PostgreSQL 16 (Event Store append-only)
+#   backend  → FastAPI + WebSocket (CQRS Command side + Query side)
+#   frontend → React/Vite servito da Nginx
+#
+# Avvio: docker compose up --build
+# ============================================================
+
+version: "3.9"
+
+services:
+
+  # ─────────────────────────────────────────────
+  # SERVIZIO 1: Database PostgreSQL 16
+  # Ruolo: persistenza immutabile dell'Event Store.
+  # Lo script database/init.sql viene eseguito
+  # automaticamente al primo avvio del container.
+  # ─────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: pattern_arena_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pattern_arena
+      POSTGRES_USER: arena_user
+      POSTGRES_PASSWORD: arena_password
+    ports:
+      - "5432:5432"           # esposto per debug con pgAdmin o psql
+    volumes:
+      - postgres_data:/var/lib/postgresql/data   # persistenza dati tra riavvii
+      - ./Database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arena_user -d pattern_arena"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ─────────────────────────────────────────────
+  # SERVIZIO 2: Backend FastAPI
+  # Ruolo: lato CQRS Command (riceve comandi, valida,
+  #        genera eventi, li salva nell'Event Store)
+  #      + lato CQRS Query (proiezioni per classifica
+  #        e replay)
+  #      + WebSocket (push real-time ai client)
+  # Dipende da db sano prima di partire.
+  # ─────────────────────────────────────────────
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    container_name: pattern_arena_backend
+    restart: unless-stopped
+    environment:
+      # La stringa di connessione usa il nome del servizio Docker ("db")
+      # come hostname: Docker risolve automaticamente il DNS interno.
+      DATABASE_URL: postgresql://arena_user:arena_password@db:5432/pattern_arena
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy   # attende che Postgres risponda
+    volumes:
+      - ./Backend/app:/app/app       # hot-reload del codice senza rebuild
+
+  # ─────────────────────────────────────────────
+  # SERVIZIO 3: Frontend React/Vite (Nginx)
+  # Ruolo: interfaccia utente (Lobby, Arena, Debriefing).
+  #        In prod è una build statica servita da Nginx.
+  #        Nginx fa anche da reverse proxy verso il backend
+  #        per evitare problemi CORS.
+  # ─────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    container_name: pattern_arena_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"             # la app è raggiungibile su http://localhost:3000
+    depends_on:
+      - backend
+
+# ─────────────────────────────────────────────
+# VOLUMI NOMINATI
+# postgres_data persiste i dati del DB tra
+# docker compose down / up senza --volumes.
+# ─────────────────────────────────────────────
+volumes:
+  postgres_data:

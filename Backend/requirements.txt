@@ -1,0 +1,21 @@
+# ============================================================
+# requirements.txt — Dipendenze Python del Backend
+#
+# Le versioni sono fissate (==) per garantire riproducibilità:
+# chiunque esegua il progetto ottiene esattamente le stesse
+# dipendenze (fondamentale per l'esame e la valutazione).
+# ============================================================
+
+# Framework web asincrono + server ASGI
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+
+# Validazione dei dati e modelli (già integrato con FastAPI)
+pydantic==2.10.2
+
+# Driver PostgreSQL asincrono (psycopg v3)
+# "binary" include i binari precompilati → nessuna dipendenza da libpq esterna
+psycopg[binary]==3.2.3
+
+# Libreria per gestione variabili d'ambiente da file .env
+python-dotenv==1.0.1
