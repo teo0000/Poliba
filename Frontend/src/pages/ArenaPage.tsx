@@ -42,7 +42,7 @@ export default function ArenaPage() {
   }, [session, navigate]);
 
   // ── WebSocket real-time ───────────────────────────────────
-  const { view, connected, lastMessage } = useMatchWebSocket(matchId);
+  const { view, connected } = useMatchWebSocket(matchId);
 
   // ── Stato UI ──────────────────────────────────────────────
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -145,9 +145,9 @@ export default function ArenaPage() {
           {/* Badge stato partita */}
           {view && (
             <span className={`badge badge-${view.status.toLowerCase()}`}>
-              {view.status === 'WAITING'  ? '⏳ In attesa' :
-               view.status === 'RUNNING'  ? '▶ In corso'   :
-               '🏁 Terminata'}
+              {view.status === 'WAITING'  ? 'In attesa' :
+               view.status === 'RUNNING'  ? ' In corso'   :
+               ' Terminata'}
             </span>
           )}
 
@@ -168,7 +168,7 @@ export default function ArenaPage() {
 
           {/* Indicatore WS */}
           <span className={`badge ${connected ? 'badge-ws-ok' : 'badge-ws-err'} animate-pulse`}>
-            {connected ? '● Live' : '● Disconnesso'}
+            {connected ? 'Live' : ' Disconnesso'}
           </span>
 
           {/* Info giocatore */}
@@ -183,7 +183,7 @@ export default function ArenaPage() {
       {/* ── Errore comandi ────────────────────────────────── */}
       {cmdError && (
         <div style={{ background: 'rgba(248,81,73,0.1)', borderBottom: '1px solid var(--error)', padding: '0.5rem 1.5rem' }}>
-          <span className="text-error">⚠️ {cmdError}</span>
+          <span className="text-error"> {cmdError}</span>
         </div>
       )}
 
@@ -213,7 +213,7 @@ export default function ArenaPage() {
                 {/* Timer */}
                 <div className="card">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                    <span className="card-title" style={{ marginBottom: 0 }}>⏱️ Tempo rimanente</span>
+                    <span className="card-title" style={{ marginBottom: 0 }}> Tempo rimanente</span>
                     <span className="timer-display" style={{ color: timerColor, fontSize: '1.8rem' }}>
                       {timeLeft}s
                     </span>
@@ -247,10 +247,10 @@ export default function ArenaPage() {
                   onClick={handleSubmit}
                   disabled={!selectedOption || submitted || cmdLoading || timeLeft === 0}
                 >
-                  {submitted    ? '✅ Risposta inviata — attendi il prossimo round'
-                   : cmdLoading ? '⏳ Invio in corso…'
-                   : timeLeft === 0 ? '⏰ Tempo scaduto'
-                   : selectedOption ? `📤 Invia risposta "${selectedOption}"`
+                  {submitted    ? ' Risposta inviata — attendi il prossimo round'
+                   : cmdLoading ? 'Invio in corso…'
+                   : timeLeft === 0 ? ' Tempo scaduto'
+                   : selectedOption ? `Invia risposta "${selectedOption}"`
                    : '← Seleziona un\'opzione per rispondere'}
                 </button>
 
@@ -301,7 +301,7 @@ function WaitingPanel({ view, matchId, session, cmdLoading, onStartMatch }: {
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div className="card text-center">
-        <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>⏳</div>
+        <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}></div>
         <h2>{view?.title ?? 'Caricamento…'}</h2>
         <p className="mt-1">In attesa che tutti i giocatori si uniscano alla partita.</p>
         <div style={{ marginTop: '1rem' }}>
@@ -315,7 +315,7 @@ function WaitingPanel({ view, matchId, session, cmdLoading, onStartMatch }: {
       {/* Squadre presenti */}
       {view && view.leaderboard.length > 0 && (
         <div className="card">
-          <p className="card-title">👥 Squadre in sala d'attesa</p>
+          <p className="card-title"> Squadre in sala d'attesa</p>
           <ul className="leaderboard-list">
             {view.leaderboard.map((t, i) => (
               <li key={t.team_id} className={`leaderboard-item rank-${i + 1}`}>
@@ -334,7 +334,7 @@ function WaitingPanel({ view, matchId, session, cmdLoading, onStartMatch }: {
           onClick={onStartMatch}
           disabled={cmdLoading || !view || view.leaderboard.length === 0}
         >
-          {cmdLoading ? '⏳ Avvio…' : '🚀 Avvia Partita'}
+          {cmdLoading ? ' Avvio…' : ' Avvia Partita'}
         </button>
       )}
       {!session.isHost && <p className="text-muted text-center">Attendi che l'host avvii la partita…</p>}
@@ -414,14 +414,14 @@ function HostControls({ view, cmdLoading, onStartRound }: {
 
   return (
     <div className="card" style={{ borderColor: 'rgba(99,102,241,0.3)', background: 'rgba(99,102,241,0.05)' }}>
-      <p className="card-title text-accent">🎮 Controlli Host</p>
+      <p className="card-title text-accent"> Controlli Host</p>
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
         <button
           className="btn btn-primary"
           onClick={onStartRound}
-          disabled={cmdLoading || view.current_round >= view.total_rounds}
+          disabled={cmdLoading || !canStartNextRound || view.current_round >= view.total_rounds}
         >
-          {view.current_round === 0 ? '▶ Avvia Round 1' : `▶ Avvia Round ${view.current_round + 1}`}
+          {view.current_round === 0 ? ' Avvia Round 1' : ` Avvia Round ${view.current_round + 1}`}
         </button>
         <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', alignSelf: 'center' }}>
           {view.teams_answered.length}/{view.leaderboard.length} squadre hanno risposto · Round {view.current_round}/{view.total_rounds}
@@ -439,7 +439,7 @@ function LeaderboardCard({ leaderboard, myTeamId, teamsAnswered, rankEmojis }: {
 }) {
   return (
     <div className="card">
-      <p className="card-title">🏆 Classifica Live</p>
+      <p className="card-title"> Classifica Live</p>
       <ul className="leaderboard-list">
         {leaderboard.map((team, i) => (
           <li key={team.team_id} className={`leaderboard-item rank-${i + 1}`}
@@ -468,7 +468,7 @@ function LeaderboardCard({ leaderboard, myTeamId, teamsAnswered, rankEmojis }: {
 function HistoryCard({ log }: { log: string[] }) {
   return (
     <div className="card">
-      <p className="card-title">📋 Registro eventi</p>
+      <p className="card-title"> Registro eventi</p>
       <div className="history-log">
         {[...log].reverse().map((entry, i) => (
           <div key={i} className="log-entry">{entry}</div>
@@ -492,7 +492,7 @@ function FinishedPanel({ view, matchId, rankEmojis }: {
         <h2>Partita conclusa!</h2>
         {winner && (
           <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(241,224,90,0.1)', borderRadius: 'var(--radius)', border: '1px solid rgba(241,224,90,0.3)' }}>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Vincitore 🏆</div>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Vincitore </div>
             <div style={{ fontSize: '1.6rem', fontWeight: 700, color: 'var(--gold)' }}>{winner.team_name}</div>
             <div style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>{winner.score} punti · {winner.correct_answers} risposte corrette</div>
           </div>
@@ -501,7 +501,7 @@ function FinishedPanel({ view, matchId, rankEmojis }: {
 
       {/* Classifica finale */}
       <div className="card">
-        <p className="card-title">📊 Classifica Finale</p>
+        <p className="card-title"> Classifica Finale</p>
         <ul className="leaderboard-list">
           {view.leaderboard.map((team, i) => (
             <li key={team.team_id} className={`leaderboard-item rank-${i + 1}`}>
@@ -520,7 +520,7 @@ function FinishedPanel({ view, matchId, rankEmojis }: {
       <Link to={`/debriefing/${matchId}`}
             className="btn btn-primary btn-full btn-lg"
             style={{ textAlign: 'center', textDecoration: 'none' }}>
-        🔍 Vai al Debriefing — Replay Mossa per Mossa
+         Vai al Debriefing — Replay Mossa per Mossa
       </Link>
       <Link to="/" className="btn btn-ghost btn-full" style={{ textAlign: 'center', textDecoration: 'none' }}>
         ← Torna alla Lobby

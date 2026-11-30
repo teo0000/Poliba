@@ -126,7 +126,7 @@ class PostgresEventStore:
             Lista di DomainEvent ordinata per sequence_number
         """
         sql = """
-            SELECT match_id, sequence_number, event_type, payload, event_id
+            SELECT match_id, sequence_number, event_type, payload, id AS event_id
             FROM events
             WHERE match_id = %s
             ORDER BY sequence_number ASC
@@ -145,7 +145,7 @@ class PostgresEventStore:
                 event_type      = row["event_type"],
                 payload         = row["payload"] if isinstance(row["payload"], dict)
                                   else json.loads(row["payload"]),
-                event_id        = row.get("event_id", ""),
+                event_id        = str(row["event_id"]),
             )
             for row in rows
         ]
