@@ -14,9 +14,8 @@
  *   - Cleanup automatico all'unmount del componente
  *   - Espone: view (stato corrente), connected, lastMessage
  *
- * URL WebSocket:
- *   Dev  (Vite proxy): ws://localhost:5173/ws/matches/{id} → ws://localhost:8000/ws/matches/{id}
- *   Prod (Nginx):      ws://localhost:3000/ws/matches/{id} → ws://backend:8000/ws/matches/{id}
+ * In locale usa il proxy Vite; in produzione deriva wss:// dall'origine
+ * pubblica configurata in VITE_API_URL.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -40,10 +39,13 @@ export function useMatchWebSocket(matchId: string | undefined): UseMatchWebSocke
   const connect = useCallback(() => {
     if (!matchId) return;
 
-    // Costruisce l'URL WebSocket in modo relativo al host corrente.
-    // Funziona sia con il proxy Vite (dev) sia con Nginx (prod).
+    // Usa il proxy Vite in locale e l'origine pubblica del backend in produzione.
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const url   = `${proto}//${window.location.host}/ws/matches/${matchId}`;
+    const apiBase = import.meta.env.VITE_API_URL?.replace(/\/+$/, '');
+    const wsBase = apiBase
+      ? apiBase.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:')
+      : `${proto}//${window.location.host}`;
+    const url = `${wsBase}/ws/matches/${matchId}`;
 
     console.log('[WS] Connecting to', url);
     const ws = new WebSocket(url);

@@ -2,9 +2,8 @@
  * api.ts — Client HTTP per il backend FastAPI (CQRS Query/Command Side)
  * ======================================================================
  * Tutte le chiamate REST al backend passano per questo modulo.
- * Il path base /api viene reindirizzato da:
- *   - Vite proxy (dev):  /api/* → http://localhost:8000/*
- *   - Nginx (prod):      /api/* → http://backend:8000/*
+ * In locale Vite inoltra /api al backend; in produzione VITE_API_URL
+ * contiene l'origine pubblica del backend.
  *
  * Pattern: Repository/Gateway — il frontend non conosce i dettagli
  * del protocollo HTTP; usa solo queste funzioni tipizzate.
@@ -12,7 +11,7 @@
 
 import { Challenge, MatchView, ReplayStepView, ReplayTimeline } from './types';
 
-const API = '/api';
+const API = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '/api';
 
 /** Helper interno: lancia un errore leggibile se la risposta non è OK */
 async function handleResponse<T>(res: Response): Promise<T> {
@@ -37,7 +36,7 @@ export async function createMatch(
   totalRounds: number,
   roundDuration: number,
 ): Promise<{ match_id: string; title: string; total_rounds: number; round_duration_secs: number }> {
-  const res = await fetch(`${API}/matches`, {
+  const res = await fetch(`/matches`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

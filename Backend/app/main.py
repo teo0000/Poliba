@@ -49,6 +49,7 @@ import time
 from contextlib import asynccontextmanager
 from typing import Dict, List, Optional
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -70,12 +71,12 @@ from app.projections import build_match_view, build_replay_step_view
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# La stringa di connessione viene iniettata via variabile d'ambiente
-# (impostata in docker-compose.yml). Il default è per sviluppo locale.
-DATABASE_URL: str = os.getenv(
-    "DATABASE_URL",
-    "postgresql://arena_user:arena_password@localhost:5432/pattern_arena",
-)
+load_dotenv()
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if not DATABASE_URL:
+    raise RuntimeError(
+        "DATABASE_URL is required. Set it in the project-root .env file or environment."
+    )
 
 # ─────────────────────────────────────────────────────────────────────────────
 # ISTANZE GLOBALI (Singleton pattern — vedi sfida #1!)
@@ -94,15 +95,14 @@ async def lifespan(app: FastAPI):
     Il lifespan gestisce le operazioni da eseguire all'avvio e allo spegnimento.
     È il posto giusto per verificare la connessione al DB.
     """
-    logger.info("🚀 Pattern Arena API starting up…")
+    logger.info(" Pattern Arena API starting up…")
     # Verifica che il DB sia raggiungibile (lo schema è già creato da init.sql)
     try:
         store.list_all_matches()   # query leggera per testare la connessione
-        logger.info("✅ Database connection OK")
-    except Exception as exc:
-        logger.error("❌ Database connection failed: %s", exc)
-        # Non blocchiamo l'avvio — il DB potrebbe ancora non essere pronto
-        # (ma depends_on + healthcheck in docker-compose dovrebbe prevenirlo)
+    except Exception:
+        logger.exception("Database connection failed")
+        raise
+    logger.info(" Database connection OK")
 
     yield  # ← il server è in esecuzione tra yield e il blocco finale
 

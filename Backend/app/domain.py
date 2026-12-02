@@ -138,7 +138,7 @@ def apply_event(state: Optional[MatchState], event: DomainEvent) -> MatchState:
     # ── MatchStarted ─────────────────────────────────────────────────────────
     elif etype == "MatchStarted":
         state.status = "RUNNING"
-        state.history_log.append("🚀 Partita avviata! Che il gioco abbia inizio.")
+        state.history_log.append("Partita avviata! Che il gioco abbia inizio.")
 
     # ── RoundStarted ─────────────────────────────────────────────────────────
     elif etype == "RoundStarted":
@@ -178,7 +178,7 @@ def apply_event(state: Optional[MatchState], event: DomainEvent) -> MatchState:
             if round_num not in state.teams[team_id].answered_rounds:
                 state.teams[team_id].answered_rounds.append(round_num)
 
-        esito     = "✅ corretta" if is_correct else "❌ errata"
+        esito     = " corretta" if is_correct else " errata"
         team_name = state.teams.get(team_id, TeamScore(team_id, "?")).team_name
         state.history_log.append(
             f"🏆 Squadra '{team_name}' — risposta {esito} "
