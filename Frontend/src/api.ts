@@ -11,7 +11,7 @@
 
 import { Challenge, MatchView, ReplayStepView, ReplayTimeline } from './types';
 
-const API = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '/api';
+const API = import.meta.env.VITE_API_URL?.replace(/\/+$/, );
 
 /** Helper interno: lancia un errore leggibile se la risposta non è OK */
 async function handleResponse<T>(res: Response): Promise<T> {
