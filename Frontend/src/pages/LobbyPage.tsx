@@ -97,7 +97,7 @@ export default function LobbyPage() {
         <div className="container">
           <div className="app-logo">🎮 Pattern <span>Arena</span></div>
           <span className="text-muted" style={{ fontSize: '0.85rem' }}>
-            Real-Time Multiplayer Serious Game — Politecnico di Bari
+            welcome player — Politecnico di Bari
           </span>
         </div>
       </header>

@@ -29,7 +29,7 @@ services:
     container_name: pattern_arena_backend
     restart: unless-stopped
     environment:
-      DATABASE_URL2: ${DATABASE_URL:?Imposta DATABASE_URL nel file .env della root}
+      DATABASE_URL: ${DATABASE_URL:?Imposta DATABASE_URL nel file .env della root}
     ports:
       - "8000:8000"
     volumes:

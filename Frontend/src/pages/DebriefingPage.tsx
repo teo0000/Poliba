@@ -119,7 +119,7 @@ export default function DebriefingPage() {
           <Link to="/" className="app-logo" style={{ textDecoration: 'none' }}>
             🎮 Pattern <span>Arena</span>
           </Link>
-          <span className="badge badge-finished">🔍 Debriefing</span>
+          <span className="badge badge-finished"> Debriefing</span>
           {currentStep && (
             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
               {currentStep.title}
@@ -135,7 +135,7 @@ export default function DebriefingPage() {
       {/* ── Errore ───────────────────────────────────────── */}
       {error && (
         <div style={{ background: 'rgba(248,81,73,0.1)', borderBottom: '1px solid var(--error)', padding: '0.5rem 1.5rem' }}>
-          <span className="text-error">⚠️ {error}</span>
+          <span className="text-error"> {error}</span>
         </div>
       )}
 
