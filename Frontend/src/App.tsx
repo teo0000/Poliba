@@ -8,18 +8,17 @@
  *   /arena/:matchId        → ArenaPage   (gioco in tempo reale)
  *   /debriefing/:matchId   → DebriefingPage (replay step-by-step)
  *
- * Il BrowserRouter usa la History API del browser per la navigazione
- * senza reload di pagina. Nginx (nginx.conf: try_files ... /index.html)
- * garantisce che qualsiasi URL venga servito come index.html in produzione.
+ * HashRouter mantiene le rotte dopo #, così l'hosting statico serve sempre
+ * index.html anche quando si apre direttamente una pagina interna.
  */
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import LobbyPage from './pages/LobbyPage';
 import ArenaPage from './pages/ArenaPage';
 import DebriefingPage from './pages/DebriefingPage';
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
         <Route path="/"                    element={<LobbyPage />} />
         <Route path="/arena/:matchId"      element={<ArenaPage />} />
@@ -27,6 +26,6 @@ export default function App() {
         {/* Qualsiasi rotta sconosciuta → Lobby */}
         <Route path="*"                    element={<Navigate to="/" replace />} />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
