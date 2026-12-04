@@ -11,7 +11,7 @@
 
 import { Challenge, MatchView, ReplayStepView, ReplayTimeline } from './types';
 
-const API = import.meta.env.VITE_API_URL?.replace(/\/+$/, '');
+const API = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '/api';
 
 /** Helper interno: lancia un errore leggibile se la risposta non è OK */
 async function handleResponse<T>(res: Response): Promise<T> {
@@ -36,7 +36,7 @@ export async function createMatch(
   totalRounds: number,
   roundDuration: number,
 ): Promise<{ match_id: string; title: string; total_rounds: number; round_duration_secs: number }> {
-  const res = await fetch(`/matches`, {
+  const res = await fetch(`${API}/matches`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
