@@ -78,6 +78,7 @@ class MatchState:
     title:               str              = ""
     status:              str              = "WAITING"   # WAITING→RUNNING→FINISHED
     current_round:       int              = 0
+    round_completed:     bool             = False
     total_rounds:        int              = 0
     round_duration_secs: int              = 30          # durata timer di ogni round
     teams:               Dict[str, TeamScore] = field(default_factory=dict)
@@ -143,6 +144,7 @@ def apply_event(state: Optional[MatchState], event: DomainEvent) -> MatchState:
     # ── RoundStarted ─────────────────────────────────────────────────────────
     elif etype == "RoundStarted":
         state.current_round       = int(data["round_number"])
+        state.round_completed     = False
         state.current_challenge_id = int(data["challenge_id"])
         # Reset risposte: ogni round ricomincia da zero
         state.round_answers       = {}
@@ -189,6 +191,7 @@ def apply_event(state: Optional[MatchState], event: DomainEvent) -> MatchState:
     elif etype == "RoundEnded":
         round_num      = int(data["round_number"])
         correct_option = data.get("correct_option", "?")
+        state.round_completed = True
         state.history_log.append(
             f"⏰ Round {round_num} terminato. Risposta corretta: '{correct_option}'"
         )

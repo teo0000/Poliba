@@ -407,10 +407,7 @@ function HostControls({ view, cmdLoading, onStartRound }: {
   cmdLoading: boolean;
   onStartRound: () => void;
 }) {
-  // L'host può avviare il round successivo solo se il round corrente è terminato
-  // (tutte le squadre hanno risposto OPPURE il round non è ancora iniziato)
-  const canStartNextRound = view.teams_answered.length >= view.leaderboard.length
-    || view.current_round === 0;
+  const canStartNextRound = view.round_completed || view.current_round === 0;
 
   return (
     <div className="card" style={{ borderColor: 'rgba(99,102,241,0.3)', background: 'rgba(99,102,241,0.05)' }}>

@@ -50,6 +50,7 @@ export interface MatchView {
   title:                string;
   status:               'WAITING' | 'RUNNING' | 'FINISHED';
   current_round:        number;
+  round_completed:      boolean;
   total_rounds:         number;
   round_duration_secs:  number;
   current_challenge_id: number | null;
