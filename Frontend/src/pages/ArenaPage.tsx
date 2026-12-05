@@ -23,10 +23,12 @@ import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useMatchWebSocket } from '../hooks/useWebSocket';
 import { startMatch, startRound, submitAnswer } from '../api';
 import { Challenge, PlayerSession } from '../types';
+import { localizeApiError, localizeChallenge, localizeHistory, useLanguage } from '../i18n';
 
 export default function ArenaPage() {
   const { matchId }  = useParams<{ matchId: string }>();
   const navigate     = useNavigate();
+  const { language, t } = useLanguage();
 
   // ── Sessione giocatore (da sessionStorage) ────────────────
   const [session] = useState<PlayerSession | null>(() => {
@@ -94,7 +96,7 @@ export default function ArenaPage() {
     if (!matchId) return;
     setCmdLoading(true); setCmdError(null);
     try { await startMatch(matchId); }
-    catch (e) { setCmdError(e instanceof Error ? e.message : 'Errore'); }
+    catch (e) { setCmdError(localizeApiError(e instanceof Error ? e.message : t('dbError'), language)); }
     finally { setCmdLoading(false); }
   }
 
@@ -102,7 +104,7 @@ export default function ArenaPage() {
     if (!matchId) return;
     setCmdLoading(true); setCmdError(null);
     try { await startRound(matchId); }
-    catch (e) { setCmdError(e instanceof Error ? e.message : 'Errore'); }
+    catch (e) { setCmdError(localizeApiError(e instanceof Error ? e.message : t('dbError'), language)); }
     finally { setCmdLoading(false); }
   }
 
@@ -116,7 +118,7 @@ export default function ArenaPage() {
       await submitAnswer(matchId, session.teamId, selectedOption, elapsed);
       setSubmitted(true);
     } catch (e) {
-      setCmdError(e instanceof Error ? e.message : 'Errore nell\'invio della risposta');
+      setCmdError(localizeApiError(e instanceof Error ? e.message : t('dbError'), language));
     } finally {
       setCmdLoading(false);
     }
@@ -145,9 +147,9 @@ export default function ArenaPage() {
           {/* Badge stato partita */}
           {view && (
             <span className={`badge badge-${view.status.toLowerCase()}`}>
-              {view.status === 'WAITING'  ? 'In attesa' :
-               view.status === 'RUNNING'  ? ' In corso'   :
-               ' Terminata'}
+              {view.status === 'WAITING'  ? t('statusWaiting') :
+               view.status === 'RUNNING'  ? t('statusRunning') :
+               t('statusFinished')}
             </span>
           )}
 
@@ -168,14 +170,14 @@ export default function ArenaPage() {
 
           {/* Indicatore WS */}
           <span className={`badge ${connected ? 'badge-ws-ok' : 'badge-ws-err'} animate-pulse`}>
-            {connected ? 'Live' : ' Disconnesso'}
+            {connected ? 'Live' : t('disconnected')}
           </span>
 
           {/* Info giocatore */}
           <span style={{ fontSize: '0.85rem' }}>
             👤 <strong>{session.playerName}</strong>
             <span style={{ color: 'var(--text-muted)' }}> · {session.teamName}</span>
-            {session.isHost && <span className="badge badge-running" style={{ marginLeft: '0.4rem' }}>HOST</span>}
+            {session.isHost && <span className="badge badge-running" style={{ marginLeft: '0.4rem' }}>{t('host')}</span>}
           </span>
         </div>
       </header>
@@ -213,7 +215,7 @@ export default function ArenaPage() {
                 {/* Timer */}
                 <div className="card">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                    <span className="card-title" style={{ marginBottom: 0 }}> Tempo rimanente</span>
+                    <span className="card-title" style={{ marginBottom: 0 }}>{t('timeRemaining')}</span>
                     <span className="timer-display" style={{ color: timerColor, fontSize: '1.8rem' }}>
                       {timeLeft}s
                     </span>
@@ -222,8 +224,8 @@ export default function ArenaPage() {
                     <div className="timer-bar" style={{ width: `${pct}%`, background: timerColor }} />
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                    <span>Risposta nella prima metà → +{view.current_challenge?.speed_bonus ?? 50} pt bonus</span>
-                    <span>{view.teams_answered.length}/{view.leaderboard.length} squadre hanno risposto</span>
+                    <span>{t('correctInFirstHalf', { points: view.current_challenge?.speed_bonus ?? 50 })}</span>
+                    <span>{t('teamsAnswered', { answered: view.teams_answered.length, total: view.leaderboard.length })}</span>
                   </div>
                 </div>
 
@@ -237,7 +239,7 @@ export default function ArenaPage() {
                   />
                 ) : (
                   <div className="card text-center">
-                    <p className="text-muted">Attendi che l'host avvi</p>
+                    <p className="text-muted">{t('waitHostStart')}</p>
                   </div>
                 )}
 
@@ -247,11 +249,11 @@ export default function ArenaPage() {
                   onClick={handleSubmit}
                   disabled={!selectedOption || submitted || cmdLoading || timeLeft === 0}
                 >
-                  {submitted    ? ' Risposta inviata — attendi il prossimo round'
-                   : cmdLoading ? 'Invio in corso…'
-                   : timeLeft === 0 ? ' Tempo scaduto'
-                   : selectedOption ? `Invia risposta "${selectedOption}"`
-                   : '← Seleziona un\'opzione per rispondere'}
+                  {submitted    ? t('answerSubmitted')
+                   : cmdLoading ? t('sending')
+                   : timeLeft === 0 ? t('timeExpired')
+                   : selectedOption ? t('sendAnswer', { option: selectedOption })
+                   : t('selectOption')}
                 </button>
 
                 {/* Pulsanti Host */}
@@ -298,14 +300,15 @@ function WaitingPanel({ view, matchId, session, cmdLoading, onStartMatch }: {
   cmdLoading: boolean;
   onStartMatch: () => void;
 }) {
+  const { t } = useLanguage();
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div className="card text-center">
         <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}></div>
-        <h2>{view?.title ?? 'Caricamento…'}</h2>
-        <p className="mt-1">In attesa che tutti i giocatori si uniscano alla partita.</p>
+        <h2>{view?.title ?? t('loading')}</h2>
+        <p className="mt-1">{t('waitingTitle')}</p>
         <div style={{ marginTop: '1rem' }}>
-          <p className="text-muted" style={{ fontSize: '0.85rem', marginBottom: '0.4rem' }}>Condividi il codice:</p>
+          <p className="text-muted" style={{ fontSize: '0.85rem', marginBottom: '0.4rem' }}>{t('shareMatchCode')}</p>
           <div className="match-id-chip" onClick={() => navigator.clipboard.writeText(matchId)}>
             {matchId.toUpperCase()}
           </div>
@@ -315,7 +318,7 @@ function WaitingPanel({ view, matchId, session, cmdLoading, onStartMatch }: {
       {/* Squadre presenti */}
       {view && view.leaderboard.length > 0 && (
         <div className="card">
-          <p className="card-title"> Squadre in sala d'attesa</p>
+          <p className="card-title">{t('waitingTeams')}</p>
           <ul className="leaderboard-list">
             {view.leaderboard.map((t, i) => (
               <li key={t.team_id} className={`leaderboard-item rank-${i + 1}`}>
@@ -334,10 +337,10 @@ function WaitingPanel({ view, matchId, session, cmdLoading, onStartMatch }: {
           onClick={onStartMatch}
           disabled={cmdLoading || !view || view.leaderboard.length === 0}
         >
-          {cmdLoading ? ' Avvio…' : ' Avvia Partita'}
+          {cmdLoading ? t('starting') : t('startMatch')}
         </button>
       )}
-      {!session.isHost && <p className="text-muted text-center">Attendi che l'host avvii la partita…</p>}
+      {!session.isHost && <p className="text-muted text-center">{t('waitingForHost')}</p>}
     </div>
   );
 }
@@ -348,6 +351,8 @@ function ChallengePanel({ challenge, selectedOption, submitted, onSelect }: {
   submitted: boolean;
   onSelect: (id: string) => void;
 }) {
+  const { language, t } = useLanguage();
+  const localized = localizeChallenge(challenge, language);
   const diffColor = { easy: 'var(--success)', medium: 'var(--warning)', hard: 'var(--error)' }[challenge.difficulty];
 
   return (
@@ -362,11 +367,11 @@ function ChallengePanel({ challenge, selectedOption, submitted, onSelect }: {
               fontSize: '0.7rem', fontWeight: 600, padding: '0.1rem 0.5rem',
               borderRadius: 999, background: `${diffColor}22`, color: diffColor, textTransform: 'uppercase',
             }}>
-              {challenge.difficulty}
+              {t(`difficulty${challenge.difficulty[0].toUpperCase()}${challenge.difficulty.slice(1)}`)}
             </span>
           </div>
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            {challenge.points_base} pt corretta · +{challenge.speed_bonus} pt bonus velocità
+            {t('basePoints', { points: challenge.points_base, bonus: challenge.speed_bonus })}
           </div>
         </div>
       </div>
@@ -376,12 +381,12 @@ function ChallengePanel({ challenge, selectedOption, submitted, onSelect }: {
         background: 'var(--bg-secondary)', border: '1px solid var(--border)',
         borderRadius: 'var(--radius)', padding: '1rem', marginBottom: '1rem', lineHeight: 1.6,
       }}>
-        <p style={{ color: 'var(--text-primary)' }}>{challenge.scenario_text}</p>
+        <p style={{ color: 'var(--text-primary)' }}>{localized.scenario_text}</p>
       </div>
 
       {/* Code snippet */}
-      {challenge.code_snippet && (
-        <pre className="code-block">{challenge.code_snippet}</pre>
+      {localized.code_snippet && (
+        <pre className="code-block">{localized.code_snippet}</pre>
       )}
 
       {/* Opzioni */}
@@ -394,7 +399,7 @@ function ChallengePanel({ challenge, selectedOption, submitted, onSelect }: {
             disabled={submitted}
           >
             <span className="option-id">{opt.id}</span>
-            <span>{opt.label}</span>
+            <span>{localized.options.find(item => item.id === opt.id)?.label ?? opt.label}</span>
           </button>
         ))}
       </div>
@@ -407,21 +412,22 @@ function HostControls({ view, cmdLoading, onStartRound }: {
   cmdLoading: boolean;
   onStartRound: () => void;
 }) {
+  const { t } = useLanguage();
   const canStartNextRound = view.round_completed || view.current_round === 0;
 
   return (
     <div className="card" style={{ borderColor: 'rgba(99,102,241,0.3)', background: 'rgba(99,102,241,0.05)' }}>
-      <p className="card-title text-accent"> Controlli Host</p>
+      <p className="card-title text-accent">{t('hostControls')}</p>
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
         <button
           className="btn btn-primary"
           onClick={onStartRound}
           disabled={cmdLoading || !canStartNextRound || view.current_round >= view.total_rounds}
         >
-          {view.current_round === 0 ? ' Avvia Round 1' : ` Avvia Round ${view.current_round + 1}`}
+          {view.current_round === 0 ? t('startRoundOne') : t('startRoundNumber', { round: view.current_round + 1 })}
         </button>
         <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', alignSelf: 'center' }}>
-          {view.teams_answered.length}/{view.leaderboard.length} squadre hanno risposto · Round {view.current_round}/{view.total_rounds}
+          {t('teamsAnswered', { answered: view.teams_answered.length, total: view.leaderboard.length })} · {t('round')} {view.current_round}/{view.total_rounds}
         </span>
       </div>
     </div>
@@ -434,9 +440,10 @@ function LeaderboardCard({ leaderboard, myTeamId, teamsAnswered, rankEmojis }: {
   teamsAnswered: string[];
   rankEmojis: string[];
 }) {
+  const { t } = useLanguage();
   return (
     <div className="card">
-      <p className="card-title"> Classifica Live</p>
+      <p className="card-title">{t('liveLeaderboard')}</p>
       <ul className="leaderboard-list">
         {leaderboard.map((team, i) => (
           <li key={team.team_id} className={`leaderboard-item rank-${i + 1}`}
@@ -445,14 +452,14 @@ function LeaderboardCard({ leaderboard, myTeamId, teamsAnswered, rankEmojis }: {
             <div style={{ flex: 1 }}>
               <div className="team-name">
                 {team.team_name}
-                {team.team_id === myTeamId && <span style={{ color: 'var(--accent)', fontSize: '0.75rem', marginLeft: '0.3rem' }}>(tu)</span>}
+                {team.team_id === myTeamId && <span style={{ color: 'var(--accent)', fontSize: '0.75rem', marginLeft: '0.3rem' }}>({t('you')})</span>}
               </div>
-              <div className="team-correct text-muted">{team.correct_answers} corrette</div>
+              <div className="team-correct text-muted">{team.correct_answers} {t('correctAnswers')}</div>
             </div>
             <div style={{ textAlign: 'right' }}>
               <div className="team-score">{team.score} pt</div>
               {teamsAnswered.includes(team.team_id) && (
-                <div style={{ fontSize: '0.7rem', color: 'var(--success)' }}>✓ risposto</div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--success)' }}>✓ {t('answered')}</div>
               )}
             </div>
           </li>
@@ -463,14 +470,15 @@ function LeaderboardCard({ leaderboard, myTeamId, teamsAnswered, rankEmojis }: {
 }
 
 function HistoryCard({ log }: { log: string[] }) {
+  const { language, t } = useLanguage();
   return (
     <div className="card">
-      <p className="card-title"> Registro eventi</p>
+      <p className="card-title">{t('eventLog')}</p>
       <div className="history-log">
         {[...log].reverse().map((entry, i) => (
-          <div key={i} className="log-entry">{entry}</div>
+          <div key={i} className="log-entry">{localizeHistory(entry, language)}</div>
         ))}
-        {log.length === 0 && <p className="text-muted" style={{ fontSize: '0.8rem' }}>Nessun evento ancora.</p>}
+        {log.length === 0 && <p className="text-muted" style={{ fontSize: '0.8rem' }}>{t('noEvents')}</p>}
       </div>
     </div>
   );
@@ -481,24 +489,25 @@ function FinishedPanel({ view, matchId, rankEmojis }: {
   matchId: string;
   rankEmojis: string[];
 }) {
+  const { t } = useLanguage();
   const winner = view.leaderboard[0];
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div className="card text-center fade-in">
         <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>🏁</div>
-        <h2>Partita conclusa!</h2>
+        <h2>{t('matchFinished')}</h2>
         {winner && (
           <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(241,224,90,0.1)', borderRadius: 'var(--radius)', border: '1px solid rgba(241,224,90,0.3)' }}>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Vincitore </div>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('winner')}</div>
             <div style={{ fontSize: '1.6rem', fontWeight: 700, color: 'var(--gold)' }}>{winner.team_name}</div>
-            <div style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>{winner.score} punti · {winner.correct_answers} risposte corrette</div>
+            <div style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>{t('pointsAndCorrect', { points: winner.score, correct: winner.correct_answers })}</div>
           </div>
         )}
       </div>
 
       {/* Classifica finale */}
       <div className="card">
-        <p className="card-title"> Classifica Finale</p>
+        <p className="card-title">{t('finalLeaderboard')}</p>
         <ul className="leaderboard-list">
           {view.leaderboard.map((team, i) => (
             <li key={team.team_id} className={`leaderboard-item rank-${i + 1}`}>
@@ -506,7 +515,7 @@ function FinishedPanel({ view, matchId, rankEmojis }: {
               <span className="team-name">{team.team_name}</span>
               <div style={{ textAlign: 'right' }}>
                 <div className="team-score">{team.score} pt</div>
-                <div className="team-correct text-muted">{team.correct_answers}/{view.total_rounds} corrette</div>
+                <div className="team-correct text-muted">{t('correctOfTotal', { correct: team.correct_answers, total: view.total_rounds })}</div>
               </div>
             </li>
           ))}
@@ -517,10 +526,10 @@ function FinishedPanel({ view, matchId, rankEmojis }: {
       <Link to={`/debriefing/${matchId}`}
             className="btn btn-primary btn-full btn-lg"
             style={{ textAlign: 'center', textDecoration: 'none' }}>
-         Vai al Debriefing — Replay Mossa per Mossa
+        {t('goToDebrief')}
       </Link>
       <Link to="/" className="btn btn-ghost btn-full" style={{ textAlign: 'center', textDecoration: 'none' }}>
-        ← Torna alla Lobby
+        {t('backToLobby')}
       </Link>
     </div>
   );

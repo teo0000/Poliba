@@ -31,9 +31,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getFullReplay, getReplayStep } from '../api';
 import { ReplayStepView, ReplayTimeline, TimelineStep } from '../types';
+import { localizeApiError, localizeChallenge, localizeEventText, localizeHistory, useLanguage } from '../i18n';
 
 export default function DebriefingPage() {
   const { matchId } = useParams<{ matchId: string }>();
+  const { language, t } = useLanguage();
 
   // ── Dati ─────────────────────────────────────────────────
   const [timeline,     setTimeline]     = useState<ReplayTimeline | null>(null);
@@ -52,10 +54,10 @@ export default function DebriefingPage() {
         setInitLoading(false);
       })
       .catch(e => {
-        setError(e instanceof Error ? e.message : 'Errore nel caricamento del replay.');
+        setError(localizeApiError(e instanceof Error ? e.message : t('replayLoadError'), language));
         setInitLoading(false);
       });
-  }, [matchId]);
+  }, [matchId, language, t]);
 
   // ── Carica lo stato per lo step corrente ──────────────────
   const loadStep = useCallback(async (s: number) => {
@@ -66,11 +68,11 @@ export default function DebriefingPage() {
       setCurrentStep(data);
       setStep(s);
     } catch (e) {
-      setError(e instanceof Error ? e.message : `Errore nel caricamento dello step ${s}`);
+      setError(localizeApiError(e instanceof Error ? e.message : t('stepLoadError', { step: s }), language));
     } finally {
       setLoading(false);
     }
-  }, [matchId, timeline]);
+  }, [matchId, timeline, language, t]);
 
   // Carica il primo step quando la timeline è disponibile
   useEffect(() => {
@@ -119,7 +121,7 @@ export default function DebriefingPage() {
           <Link to="/" className="app-logo" style={{ textDecoration: 'none' }}>
             🎮 Pattern <span>Arena</span>
           </Link>
-          <span className="badge badge-finished"> Debriefing</span>
+          <span className="badge badge-finished">{t('debriefing')}</span>
           {currentStep && (
             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
               {currentStep.title}
@@ -127,7 +129,7 @@ export default function DebriefingPage() {
           )}
           <div style={{ flex: 1 }} />
           <Link to={`/arena/${matchId}`} className="btn btn-ghost" style={{ fontSize: '0.85rem' }}>
-            ← Torna all'Arena
+            {t('backToArena')}
           </Link>
         </div>
       </header>
@@ -144,7 +146,7 @@ export default function DebriefingPage() {
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div className="text-center">
             <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>⏳</div>
-            <p className="text-muted">Caricamento replay in corso…</p>
+            <p className="text-muted">{t('loadingReplay')}</p>
           </div>
         </div>
       )}
@@ -162,9 +164,9 @@ export default function DebriefingPage() {
                   className="btn btn-ghost"
                   onClick={() => loadStep(step - 1)}
                   disabled={step <= 1 || loading}
-                  title="Passo precedente (←)"
+                  title={t('previousStep')}
                 >
-                  ◀ Prec
+                  {t('previous')}
                 </button>
 
                 {/* Slider */}
@@ -181,9 +183,9 @@ export default function DebriefingPage() {
                   className="btn btn-ghost"
                   onClick={() => loadStep(step + 1)}
                   disabled={step >= totalSteps || loading}
-                  title="Passo successivo (→)"
+                  title={t('nextStep')}
                 >
-                  Succ ▶
+                  {t('next')}
                 </button>
 
                 {/* Contatore e hint */}
@@ -192,7 +194,7 @@ export default function DebriefingPage() {
                     {loading ? '…' : step} <span className="text-muted">/ {totalSteps}</span>
                   </div>
                   <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                    ← → frecce per navigare
+                    {t('keyboardNavigation')}
                   </div>
                 </div>
               </div>
@@ -215,7 +217,13 @@ export default function DebriefingPage() {
                       {currentStep.current_event.event_type}
                     </div>
                     <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                      {currentStep.current_event.description}
+                      {localizeEventText(
+                        currentStep.current_event.event_type,
+                        currentStep.current_event.payload,
+                        currentStep.current_event.description,
+                        language,
+                        'description',
+                      )}
                     </div>
                   </div>
                 </div>
@@ -231,21 +239,22 @@ export default function DebriefingPage() {
 
                   {/* Info stato partita */}
                   <div className="card">
-                    <p className="card-title">📊 Stato al passo {step}</p>
+                    <p className="card-title">{t('stateAtStep', { step })}</p>
                     <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
                       <div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Stato</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('state')}</div>
                         <span className={`badge badge-${currentStep.status.toLowerCase()}`}>
-                          {currentStep.status}
+                          {currentStep.status === 'WAITING' ? t('statusWaiting') :
+                            currentStep.status === 'RUNNING' ? t('statusRunning') : t('statusFinished')}
                         </span>
                       </div>
                       <div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Round</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('round')}</div>
                         <div style={{ fontWeight: 600 }}>{currentStep.current_round}/{currentStep.total_rounds}</div>
                       </div>
                       {currentStep.current_challenge_id && (
                         <div>
-                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Sfida</div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('challenge')}</div>
                           <div style={{ fontWeight: 600 }}>#{currentStep.current_challenge_id}</div>
                         </div>
                       )}
@@ -254,7 +263,7 @@ export default function DebriefingPage() {
 
                   {/* Classifica parziale */}
                   <div className="card">
-                    <p className="card-title">🏆 Classifica a questo punto</p>
+                    <p className="card-title">{t('leaderboardAtStep')}</p>
                     {currentStep.leaderboard.length > 0 ? (
                       <ul className="leaderboard-list">
                         {currentStep.leaderboard.map((team, i) => (
@@ -262,23 +271,23 @@ export default function DebriefingPage() {
                             <span className="rank-badge">{rankEmojis[i] ?? `${i + 1}.`}</span>
                             <div style={{ flex: 1 }}>
                               <div className="team-name">{team.team_name}</div>
-                              <div className="team-correct text-muted">{team.correct_answers} risposte corrette</div>
+                              <div className="team-correct text-muted">{team.correct_answers} {t('correctAnswers')}</div>
                             </div>
                             <div className="team-score">{team.score} pt</div>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-muted" style={{ fontSize: '0.85rem' }}>Nessuna squadra ancora.</p>
+                      <p className="text-muted" style={{ fontSize: '0.85rem' }}>{t('noTeamsYet')}</p>
                     )}
                   </div>
 
                   {/* Log storico fino a questo step */}
                   <div className="card">
-                    <p className="card-title">📋 Log al passo {step}</p>
+                    <p className="card-title">{t('replayLogAtStep', { step })}</p>
                     <div className="history-log">
                       {[...currentStep.history_log].reverse().map((entry, i) => (
-                        <div key={i} className="log-entry">{entry}</div>
+                        <div key={i} className="log-entry">{localizeHistory(entry, language)}</div>
                       ))}
                     </div>
                   </div>
@@ -293,8 +302,8 @@ export default function DebriefingPage() {
                       <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📖</div>
                       <p className="text-muted">
                         {currentStep.status === 'WAITING'
-                          ? 'La partita non è ancora iniziata in questo passo.'
-                          : 'Nessuna sfida attiva in questo passo.'}
+                          ? t('matchNotStartedAtStep')
+                          : t('noActiveChallenge')}
                       </p>
                     </div>
                   )}
@@ -304,20 +313,27 @@ export default function DebriefingPage() {
 
             {/* ── Timeline completa ─────────────────────── */}
             <div className="card mt-2">
-              <p className="card-title">📅 Timeline completa — clicca su un evento per saltarci</p>
+              <p className="card-title">{t('fullTimeline')}</p>
               <div className="timeline">
                 {timeline.steps.map((s: TimelineStep) => {
                   let cls = stepBadgeClass(s.event_type);
                   // Colora gli AnswerEvaluated in base a is_correct (dal summary)
                   if (s.event_type === 'AnswerEvaluated') {
-                    cls = s.summary.includes('✅') ? 'answer-ok' : 'answer-err';
+                    cls = (language === 'it' ? s.summary : localizeEventText(
+                      s.event_type,
+                      {},
+                      s.summary,
+                      language,
+                      'summary',
+                    )).includes('✅') ? 'answer-ok' : 'answer-err';
                   }
+                  const summary = localizeEventText(s.event_type, {}, s.summary, language, 'summary');
                   return (
                     <button
                       key={s.step}
                       className={`timeline-step ${cls} ${s.step === step ? 'active' : ''}`}
                       onClick={() => loadStep(s.step)}
-                      title={s.summary}
+                      title={summary}
                     >
                       <span>{eventIcon(s.event_type)}</span>
                       <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem' }}>#{s.step}</span>
@@ -342,6 +358,8 @@ export default function DebriefingPage() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<ReplayStepView['challenge']> }) {
+  const { language, t } = useLanguage();
+  const localized = localizeChallenge(challenge, language);
   const diffColor = { easy: 'var(--success)', medium: 'var(--warning)', hard: 'var(--error)' }[challenge.difficulty] ?? 'var(--accent)';
 
   return (
@@ -357,7 +375,7 @@ function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<Replay
                 fontSize: '0.7rem', fontWeight: 600, padding: '0.1rem 0.5rem',
                 borderRadius: 999, background: `${diffColor}22`, color: diffColor, textTransform: 'uppercase',
               }}>
-                {challenge.difficulty}
+                {t(`difficulty${challenge.difficulty[0].toUpperCase()}${challenge.difficulty.slice(1)}`)}
               </span>
             </div>
           </div>
@@ -368,12 +386,12 @@ function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<Replay
           background: 'var(--bg-secondary)', border: '1px solid var(--border)',
           borderRadius: 'var(--radius)', padding: '0.75rem 1rem', marginBottom: '0.75rem',
         }}>
-          <p style={{ color: 'var(--text-primary)', lineHeight: 1.6 }}>{challenge.scenario_text}</p>
+          <p style={{ color: 'var(--text-primary)', lineHeight: 1.6 }}>{localized.scenario_text}</p>
         </div>
 
         {/* Code snippet */}
-        {challenge.code_snippet && (
-          <pre className="code-block">{challenge.code_snippet}</pre>
+        {localized.code_snippet && (
+          <pre className="code-block">{localized.code_snippet}</pre>
         )}
 
         {/* Opzioni con risposta evidenziata */}
@@ -389,7 +407,7 @@ function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<Replay
                 <span className="option-id" style={{ color: isCorrect ? 'var(--success)' : undefined }}>
                   {isCorrect ? '✅' : opt.id}
                 </span>
-                <span>{opt.label}</span>
+                <span>{localized.options.find(item => item.id === opt.id)?.label ?? opt.label}</span>
               </div>
             );
           })}
@@ -402,9 +420,9 @@ function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<Replay
           borderColor: 'rgba(99,102,241,0.3)',
           background: 'rgba(99,102,241,0.05)',
         }}>
-          <p className="card-title text-accent">💡 Spiegazione del Pattern</p>
+          <p className="card-title text-accent">{t('patternExplanation')}</p>
           <p style={{ lineHeight: 1.75, color: 'var(--text-primary)', fontSize: '0.95rem' }}>
-            {challenge.explanation}
+            {localized.explanation}
           </p>
         </div>
       )}
@@ -420,7 +438,7 @@ function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<Replay
         }}>
           <span style={{ fontSize: '1.2rem' }}>✅</span>
           <span>
-            Risposta corretta: <strong style={{ color: 'var(--success)' }}>opzione {challenge.correct_option}</strong>
+            {t('correctAnswer')} <strong style={{ color: 'var(--success)' }}>{t('option', { option: challenge.correct_option })}</strong>
           </span>
         </div>
       )}

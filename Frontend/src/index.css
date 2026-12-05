@@ -85,6 +85,36 @@ a:hover { text-decoration: underline; }
 
 .app-logo span { color: var(--accent); }
 
+.language-switcher {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 20;
+  display: inline-flex;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-secondary);
+  box-shadow: var(--shadow);
+}
+
+.language-switcher button {
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.language-switcher button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
 /* ── Badge di stato ─────────────────────────────────────── */
 .badge {
   display: inline-flex;
