@@ -140,14 +140,13 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:5173>. During local development, Vite proxies `/api`
-requests to the backend and forwards `/ws` WebSocket connections.
+
 
 Useful local endpoints:
 
 - API documentation: https://backend-waq1.onrender.com/docs#/System
-- Health check: <http://localhost:8000/health>
-
+- Health check: https://backend-waq1.onrender.com/health
+- site: https://front-end-1aqy.onrender.com/#/
 ## Deploy on Render
 
 Deploy two services from this repository and the `distribuzione` branch. Deploy
