@@ -1,236 +1,161 @@
 # Pattern Arena
 
-Pattern Arena is a real-time multiplayer serious game for learning design patterns. A host creates a match, participants join teams, and everyone answers timed challenges. At the end of the match, players can review the event timeline in the debriefing/replay page.
+Pattern Arena is a real-time multiplayer serious game that helps students learn
+to recognize software design patterns. A host creates a match, players join
+teams, and teams answer timed challenges. After the match, the event history can
+be reviewed in a step-by-step debrief.
 
-The project runs in two environments:
+This repository branch, `distribuzione`, is configured for deployment with
+[Render](https://render.com/) and [Supabase](https://supabase.com/):
 
-1. **Local development:** Docker Compose runs the React frontend and FastAPI backend. PostgreSQL is hosted by Supabase.
-2. **Online deployment:** Render hosts the frontend and backend as separate services. PostgreSQL is hosted by Supabase.
+- **Render** hosts the React frontend as a Static Site and the FastAPI backend
+  as a separate Web Service.
+- **Supabase** provides the PostgreSQL database used by the backend to persist
+  match events.
 
-These are two deployment modes of the same application, not separate implementations.
+The backend connects to Supabase PostgreSQL directly with `psycopg`; the
+application does not use the Supabase client SDK.
 
 ## Features
 
-- Create matches with 1–8 rounds and a 10–120 second duration per round.
-- Join a match using an 8-character match ID.
-- Play as a team and submit answers in real time.
-- Earn points for correct answers and for fast responses.
-- View team scores, player activity, and match state over WebSockets.
-- Review the match step by step in the debriefing/replay view.
-- Switch between Italian and English in the interface.
-- Learn eight GoF design patterns: Singleton, Factory Method, Strategy, Observer, Decorator, Adapter, State, and Command.
+- Create matches with 1–8 rounds and a 10–120 second timer per round.
+- Join a match using its short match ID, choose a team, and play together.
+- Receive live match updates through WebSockets.
+- Earn 100 points for a correct answer, with a 50-point speed bonus for
+  answering in the first half of the round.
+- Review the event timeline, score, and challenge explanations in the
+  step-by-step debrief.
+- Switch the interface between Italian and English.
 
-## Technology Stack
+The challenge catalog covers Singleton, Factory Method, Strategy, Observer,
+Decorator, Adapter, State, and Command. These are the patterns taught by the
+challenges; this does not mean that the application implements all of them as
+GoF patterns.
 
-| Component | Technology |
+## Technology stack
+
+| Area | Technologies |
 |---|---|
 | Frontend | React 18, TypeScript, Vite, React Router |
 | Backend | Python 3.12, FastAPI, Uvicorn, Pydantic |
-| Database | PostgreSQL on Supabase |
-| Database driver | psycopg 3 |
-| Real-time communication | WebSockets |
-| Local hosting | Docker Compose, Nginx |
-| Cloud hosting | Render and Supabase |
+| Persistence | Supabase-hosted PostgreSQL, accessed with `psycopg` |
+| Live updates | WebSockets |
+| Frontend deployment | Render Static Site |
+| Backend deployment | Render Web Service |
 
 ## Architecture
 
-### Event Sourcing
+- **Event Sourcing:** domain events are appended to PostgreSQL's `events`
+  table. The current match state and historical states are rebuilt by applying
+  those events in order.
+- **CQRS:** command handling and read/query operations are separated in the
+  backend code, but run in the same service and use the same database.
+- **Observer / publish-subscribe:** the backend's WebSocket connection manager
+  broadcasts state updates to clients connected to a match.
+- **Match state machine:** events drive the match through states such as
+  `WAITING`, `RUNNING`, and `FINISHED`. This is a domain state machine, not a
+  class-based implementation of the GoF State pattern.
+- **Data access:** `PostgresEventStore` encapsulates event persistence, while
+  the frontend's `api.ts` centralizes HTTP calls.
 
-Game actions are stored as append-only events in the PostgreSQL `events` table. Examples include:
-
-- `MatchCreated`
-- `PlayerJoined`
-- `MatchStarted`
-- `RoundStarted`
-- `AnswerSubmitted`
-- `AnswerEvaluated`
-- `RoundEnded`
-- `MatchFinished`
-
-The current match state is reconstructed by loading the events and applying them in sequence. The event history enables replay and debriefing.
-
-### CQRS
-
-The backend separates command and query responsibilities:
-
-- Commands validate player actions and emit domain events.
-- Queries rebuild match views, leaderboards, and replay steps from stored events.
-
-CQRS is implemented as logical separation inside one FastAPI service and one database.
-
-### State Machine
-
-The match follows the domain state transitions:
-
-```text
-WAITING -> RUNNING -> FINISHED
-```
-
-`MatchState` and `apply_event()` implement these transitions. This is a domain state machine rather than an implementation of the GoF State pattern.
-
-### Observer / Publish-Subscribe
-
-The backend maintains WebSocket connections for each match and broadcasts state updates. The React `useMatchWebSocket` hook observes these updates and reconnects automatically with exponential backoff.
-
-### Gateway / Repository
-
-- `Frontend/src/api.ts` centralizes HTTP API calls.
-- `PostgresEventStore` encapsulates PostgreSQL event reads and writes.
-- Challenge definitions are loaded from `Backend/app/challenges.py`.
-
-## Repository Structure
+## Repository layout
 
 ```text
 Backend/
-  Dockerfile
-  requirements.txt
   app/
-    main.py          FastAPI API, commands, timer, and WebSockets
-    domain.py        Domain events and match state
+    main.py          FastAPI routes, command handling, timers, and WebSockets
+    domain.py        Domain events, match state, and event application
     event_store.py   PostgreSQL event persistence
-    projections.py   Lobby, arena, leaderboard, and replay views
-    challenges.py    Challenge catalog
+    projections.py   Match and replay read models
+    challenges.py    Challenge catalog used by the application
+  requirements.txt   Python dependencies
 Database/
-  init.sql           PostgreSQL event-store schema and challenge seed
+  init.sql           PostgreSQL schema, indexes, and initial challenge rows
 Frontend/
-  Dockerfile
-  nginx.conf         Static hosting and local reverse proxy
-  package.json
   src/
     App.tsx          React routes
-    api.ts           Typed HTTP API gateway
-    i18n.tsx         Italian and English translations
+    api.ts           HTTP client for the backend
     hooks/
-      useWebSocket.ts Real-time WebSocket hook
-    pages/
-      LobbyPage.tsx
-      ArenaPage.tsx
-      DebriefingPage.tsx
-docker-compose.yml   Local container configuration
+      useWebSocket.ts
+    pages/           Lobby, arena, and debriefing pages
+  nginx.conf         Nginx proxy configuration for a containerized setup
+  package.json       Frontend scripts and dependencies
+.env.example         Safe template for the local database URL
 ```
 
-The frontend uses `HashRouter`. Internal routes therefore use URLs such as:
+The frontend uses `HashRouter`, so application routes are placed after `#`
+(for example, `/#/arena/<match-id>`). The Render Static Site does not need
+special rewrite rules for those routes.
 
-```text
-/#/arena/<match-id>
-/#/debriefing/<match-id>
-```
+## Database setup
 
-## Main API
+Create a Supabase project, open its **SQL Editor**, and run
+[`Database/init.sql`](Database/init.sql) against its PostgreSQL database. The
+script creates the event and challenge tables and indexes, and inserts the
+initial challenge rows.
 
-Interactive documentation is available from FastAPI at `/docs`.
+Run the initialization script once on a fresh database. Its challenge `INSERT`
+statements are not idempotent, so running it again can create duplicate
+challenge rows. The live application currently reads challenge definitions
+from `Backend/app/challenges.py`; it does not use the `challenges` table as its
+catalog source.
 
-| Method | Path | Purpose |
-|---|---|---|
-| `POST` | `/matches` | Create a match |
-| `GET` | `/matches` | List matches |
-| `GET` | `/matches/{match_id}` | Get the current match state |
-| `POST` | `/matches/{match_id}/commands` | Send a game command |
-| `GET` | `/matches/{match_id}/replay` | Get the complete replay timeline |
-| `GET` | `/matches/{match_id}/replay/{step}` | Rebuild state at a replay step |
-| `GET` | `/challenges` | List challenges without answers |
-| `GET` | `/challenges/{challenge_id}` | Get challenge details |
-| `WS` | `/ws/matches/{match_id}` | Receive real-time updates |
-| `GET` | `/health` | Health check |
+Use the PostgreSQL connection string supplied by Supabase as `DATABASE_URL`.
+Keep it private and configure it only for the backend. Do not put it in the
+frontend, a `VITE_*` variable, or a committed file. If connecting directly from
+Render is not supported by the selected Supabase connection, try Supabase's
+Session Pooler connection string and retain the SSL parameters provided by
+Supabase.
 
-Supported command types include `JoinTeam`, `StartMatch`, `StartRound`, `SubmitAnswer`, and `FinishMatch`.
+## Run locally
 
-## Database Setup
-
-The backend connects directly to PostgreSQL using `psycopg`; it does not use the Supabase SDK.
-
-1. Create a Supabase project.
-2. Open **Connect** and copy a PostgreSQL connection string.
-3. Open the Supabase SQL Editor and execute `Database/init.sql` once.
-4. Keep the database URL secret and provide it to the backend only.
-
-`init.sql` creates the `events` and `challenges` tables and seeds challenge records. The seed `INSERT` statements are not idempotent, so do not run the complete seed script repeatedly against the same database.
-
-> The application challenge catalog currently comes from `Backend/app/challenges.py`. The `challenges` table in `init.sql` is reference data and is not the runtime source used for the game.
-
-## Local Setup with Docker
+This branch does not contain a `docker-compose.yml` or Dockerfiles. The
+`Frontend/nginx.conf` is present for a containerized proxy setup, but does not
+by itself provide a runnable Docker deployment. For local development, run the
+backend and frontend separately.
 
 ### Prerequisites
 
-- Docker Desktop with Docker Compose
-- A Supabase PostgreSQL database initialized with `Database/init.sql`
+- Python 3.12
+- Node.js and npm
+- A Supabase PostgreSQL database initialized as described above
 
-Create a `.env` file in the repository root:
+At the repository root, copy `.env.example` to `.env` and set `DATABASE_URL` to
+your own Supabase connection string. Never commit the populated `.env` file.
 
-```dotenv
-DATABASE_URL=postgresql://username:password@host:5432/database?sslmode=require
+Install backend dependencies and start the API from the repository root:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r Backend/requirements.txt
+python -m uvicorn app.main:app --app-dir Backend --reload --host 0.0.0.0 --port 8000
 ```
 
-Replace the example values with credentials from Supabase. URL-encode special characters in passwords. Never commit `.env`.
+In another terminal, install frontend dependencies and start Vite:
 
-Start the application:
-
-```bash
-docker compose up --build
-```
-
-Open:
-
-- Frontend: <http://localhost:3000>
-- Backend API: <http://localhost:8000>
-- Interactive API docs: <http://localhost:8000/docs>
-- Health check: <http://localhost:8000/health>
-
-In Docker mode:
-
-- Browser REST requests use `/api` and are proxied to the backend by Nginx.
-- Browser WebSocket requests use `/ws` and are upgraded to the backend.
-- Match data remains in the external Supabase database.
-
-Stop the containers:
-
-```bash
-docker compose down
-```
-
-To run containers with hot reload, the Compose configuration mounts `Backend/app` and starts Uvicorn with `--reload`.
-
-## Manual Setup without Docker
-
-### Backend
-
-```bash
-cd Backend
-python -m venv .venv
-```
-
-Activate the virtual environment:
-
-- Windows: `.venv\Scripts\activate`
-- macOS/Linux: `source .venv/bin/activate`
-
-Install dependencies and start the server:
-
-```bash
-pip install -r requirements.txt
-set DATABASE_URL=postgresql://username:password@host:5432/database?sslmode=require
-uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-On macOS/Linux, set `DATABASE_URL` with `export DATABASE_URL=...` instead of `set`.
-
-### Frontend
-
-```bash
-cd Frontend
+```powershell
+Set-Location Frontend
 npm ci
 npm run dev
 ```
 
-Vite serves the development frontend. With no `VITE_API_URL`, API calls use `/api` and WebSockets use the current host.
+Open <http://localhost:5173>. During local development, Vite proxies `/api`
+requests to the backend and forwards `/ws` WebSocket connections.
 
-## Render Deployment
+Useful local endpoints:
 
-Deploy the backend first, because the frontend requires the backend URL.
+- API documentation: https://backend-waq1.onrender.com/docs#/System
+- Health check: <http://localhost:8000/health>
 
-### Backend Web Service
+## Deploy on Render
 
-Create a Render **Web Service** from this repository:
+Deploy two services from this repository and the `distribuzione` branch. Deploy
+the backend first so its public URL is available when configuring the frontend.
+
+### 1. Backend Web Service
+
+Create a Render **Web Service** with these settings:
 
 | Setting | Value |
 |---|---|
@@ -238,109 +163,73 @@ Create a Render **Web Service** from this repository:
 | Runtime | Python |
 | Build Command | `pip install -r requirements.txt` |
 | Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
-| `PYTHON_VERSION` | `3.12.8` |
-| `DATABASE_URL` | Supabase PostgreSQL connection string |
+| Python version | `3.12.8` |
 | Health Check Path | `/health` |
 
-If a direct Supabase connection is blocked or unstable on Render, use the Supabase **Session Pooler** connection. Keep all required TLS settings.
+Add `DATABASE_URL` as a secret environment variable on this backend service,
+using the PostgreSQL connection string from Supabase. Do not add it to the
+Static Site.
 
-Verify the deployed backend:
+After deployment, check `https://<backend-service>.onrender.com/health` and
+`https://<backend-service>.onrender.com/docs`. The API root `/` is not a
+frontend page and may return `404`.
 
-```text
-https://<backend-name>.onrender.com/health
-https://<backend-name>.onrender.com/docs
-```
+### 2. Frontend Static Site
 
-The backend is an API service, so `/` may return `404`.
-
-### Frontend Static Site
-
-Create a Render **Static Site**:
+Create a Render **Static Site** with these settings:
 
 | Setting | Value |
 |---|---|
 | Root Directory | `Frontend` |
 | Build Command | `npm ci && npm run build` |
 | Publish Directory | `dist` |
-| `VITE_API_URL` | Public backend origin |
+| `VITE_API_URL` | Backend origin, e.g. `https://<backend-service>.onrender.com` |
 
-Example:
+Set `VITE_API_URL` to the backend's origin only—do not append `/api` or an
+endpoint path. Vite embeds this value at build time, so trigger a new Static
+Site deploy after changing it.
 
-```dotenv
-VITE_API_URL=https://pattern-arena-backend.onrender.com
-```
-
-`VITE_API_URL` must contain only the backend origin. Do not append `/api`, `/matches`, or a trailing slash.
-
-This variable is embedded during the frontend build. A changed value requires a new frontend deployment.
-
-The frontend generates WebSocket URLs by converting `https://` to `wss://` or `http://` to `ws://`. For example:
+The browser sends REST requests to the configured backend origin and connects
+to its WebSocket endpoint using `wss://`. For example:
 
 ```text
-wss://<backend-name>.onrender.com/ws/matches/<match-id>
+https://<frontend-site>.onrender.com/
+https://<backend-service>.onrender.com/matches
+wss://<backend-service>.onrender.com/ws/matches/<match-id>
 ```
 
-## Environment Variables
+Once both services are connected to the repository, Render can deploy updates
+from the configured branch. Check the backend logs for API or database issues
+and the browser's Network panel for failed HTTP or WebSocket requests.
 
-| Variable | Location | Required | Purpose |
-|---|---|---|---|
-| `DATABASE_URL` | Backend / Docker Compose | Yes | PostgreSQL connection string |
-| `VITE_API_URL` | Frontend build | No for local Docker | Public backend origin for online deployment |
+## API reference
 
-Never expose `DATABASE_URL` to the frontend or prefix it with `VITE_`.
+FastAPI's interactive API documentation is available at `/docs` on the backend.
 
-## Playing a Match
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/matches` | Create a match |
+| `GET` | `/matches` | List matches |
+| `GET` | `/matches/{match_id}` | Get the current match state |
+| `POST` | `/matches/{match_id}/commands` | Submit a match command |
+| `GET` | `/matches/{match_id}/replay` | Get the event timeline |
+| `GET` | `/matches/{match_id}/replay/{step}` | Rebuild a match at a replay step |
+| `GET` | `/challenges` | List challenges |
+| `GET` | `/challenges/{challenge_id}` | Get one challenge |
+| `WS` | `/ws/matches/{match_id}` | Receive live match updates |
+| `GET` | `/health` | Check backend availability |
 
-1. Open the lobby.
-2. Enter a match title, choose 1–8 rounds, and choose 10–120 seconds per round.
-3. Create the match and share the generated 8-character match ID.
-4. Other players open the lobby and enter the match ID, their name, and team.
-5. The host starts the match.
-6. The host starts each round and teams submit answers.
-7. Open the debriefing page after the match is finished to review the replay.
+## Known limitations
 
-The frontend stores player session information in `sessionStorage`. Opening an arena/debriefing URL directly does not create a player session. Players should join from the lobby in their own browser.
-
-## Scoring
-
-The backend awards points for an answer as follows:
-
-- Incorrect answer: 0 points.
-- Correct answer: 100 base points.
-- Correct answer within the first half of the round: 50 additional speed bonus points.
-
-The exact scoring implementation is handled in `Backend/app/main.py`.
-
-## Testing and Validation
-
-No automated test suite is currently configured. Before a release, validate at least:
-
-1. Create a match and confirm `201 Created`.
-2. Join with at least two teams.
-3. Start a match and start a round.
-4. Submit correct and incorrect answers.
-5. Confirm live WebSocket updates.
-6. Finish the match and open replay/debriefing.
-7. Check `/health`, `/docs`, and the browser Network panel.
-
-Useful Docker checks:
-
-```bash
-docker compose ps
-docker compose logs backend
-docker compose logs frontend
-```
-
-## Known Limitations
-
-- There is no authentication or authorization system.
-- Host and player roles are controlled by frontend session state.
-- WebSocket connections and round timers are held in backend memory. Restarting the backend disconnects clients and clears in-memory timers.
-- Events are persisted in PostgreSQL, so replay data remains available after a restart.
-- Render free instances may spin down during inactivity, causing a slower first request.
-- The database seed is not fully idempotent.
-- Development-grade CORS/configuration settings may need hardening before production use.
-
-## License
-
-Add a license file if this project will be redistributed or published under specific terms.
+- There is no authentication or authorization. Player identity, team, and host
+  role are client-side session data, not verified accounts.
+- Round timers and active WebSocket connections live in the backend process's
+  memory. A restart interrupts active rounds and connections; persisted events
+  remain in PostgreSQL.
+- The backend currently allows cross-origin requests from any origin. Restrict
+  CORS to the deployed frontend origin before using the service for a
+  production audience.
+- A Render service on a free plan may spin down after inactivity, delaying the
+  first request after a pause.
+- The application has not been designed for storing personal or sensitive
+  information.
