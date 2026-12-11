@@ -79,7 +79,7 @@ services:
     container_name: pattern_arena_frontend
     restart: unless-stopped
     ports:
-      - "3000:80"             # la app è raggiungibile su http://localhost:3000
+      - "8080:80"             # la app è raggiungibile su http://localhost:8080
     depends_on:
       - backend
 
