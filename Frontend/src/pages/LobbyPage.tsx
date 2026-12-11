@@ -229,7 +229,7 @@ export default function LobbyPage() {
           {/* ── Tab: Entra in Partita ───────────────────── */}
           {activeTab === 'join' && (
             <div className="card fade-in">
-              <p className="card-title">🚪 Unisciti alla Partita</p>
+              <p className="card-title"> Unisciti alla Partita</p>
               <form onSubmit={handleJoin}>
                 <div className="form-group">
                   <label htmlFor="matchId">Match ID</label>
