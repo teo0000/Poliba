@@ -14,6 +14,7 @@ import { useState, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createMatch, joinTeam } from '../api';
 import { PlayerSession } from '../types';
+import { localizeApiError, useLanguage } from '../i18n';
 
 // Squadre predefinite per semplificare il join
 const PRESET_TEAMS = [
@@ -25,6 +26,7 @@ const PRESET_TEAMS = [
 
 export default function LobbyPage() {
   const navigate = useNavigate();
+  const { language, t } = useLanguage();
 
   // ── Stato tab ─────────────────────────────────────────────
   const [activeTab, setActiveTab] = useState<'create' | 'join'>('create');
@@ -32,7 +34,6 @@ export default function LobbyPage() {
   // ── Form "Crea Partita" ───────────────────────────────────
   const [title,         setTitle]         = useState('');
   const [totalRounds,   setTotalRounds]   = useState(5);
-  const [roundDuration, setRoundDuration] = useState(30);
   const [createdId,     setCreatedId]     = useState<string | null>(null);
 
   // ── Form "Entra in Partita" ───────────────────────────────
@@ -49,12 +50,12 @@ export default function LobbyPage() {
     e.preventDefault();
     setLoading(true); setError(null);
     try {
-      const result = await createMatch(title.trim() || 'Pattern Arena', totalRounds, roundDuration);
+      const result = await createMatch(title.trim() || 'Pattern Arena', totalRounds, 30);
       setCreatedId(result.match_id);
       setJoinMatchId(result.match_id);  // pre-compila il campo join
       setActiveTab('join');             // passa alla tab join
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Errore nella creazione del match.');
+      setError(localizeApiError(err instanceof Error ? err.message : t('createMatchError'), language));
     } finally {
       setLoading(false);
     }
@@ -64,7 +65,7 @@ export default function LobbyPage() {
   async function handleJoin(e: FormEvent) {
     e.preventDefault();
     if (!joinMatchId.trim() || !playerName.trim()) {
-      setError('Inserisci il Match ID e il tuo nome.');
+      setError(t('enterIdAndName'));
       return;
     }
     setLoading(true); setError(null);
@@ -84,7 +85,7 @@ export default function LobbyPage() {
       sessionStorage.setItem('playerSession', JSON.stringify(session));
       navigate(`/arena/${mid}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Impossibile entrare nel match.');
+      setError(localizeApiError(err instanceof Error ? err.message : t('joinMatchError'), language));
     } finally {
       setLoading(false);
     }
@@ -95,14 +96,28 @@ export default function LobbyPage() {
       {/* ── Header ───────────────────────────────────────── */}
       <header className="app-header">
         <div className="container">
-          <div className="app-logo">🎮 Pattern <span>Arena</span></div>
+          <div className="app-logo"> Pattern <span>Arena</span></div>
           <span className="text-muted" style={{ fontSize: '0.85rem' }}>
-             Politecnico di Bari, facoltà di Ingegneria informatica, Corso di Ingegneria del Software — a.a. 2026/27. Pagliari Teodoro
+            {t('welcomeSubtitle')}
           </span>
         </div>
       </header>
 
-
+      {/* ── Hero ─────────────────────────────────────────── */}
+      <div style={{
+        background: 'linear-gradient(135deg, rgba(99,102,241,0.15) 0%, rgba(99,102,241,0.03) 100%)',
+        borderBottom: '1px solid var(--border)',
+        padding: '3rem 0',
+      }}>
+        <div className="container text-center">
+          <h1>{t('welcome')}</h1>
+          <p className="mt-1" style={{ maxWidth: 520, margin: '0.5rem auto 0' }}>
+            {t('welcomeDescription')}{' '}
+            <strong style={{ color: 'var(--accent)' }}>Design Patterns</strong>.{' '}
+            {t('winningDescription')}
+          </p>
+        </div>
+      </div>
 
       {/* ── Contenuto principale ─────────────────────────── */}
       <main style={{ flex: 1, padding: '2.5rem 0' }}>
@@ -111,17 +126,17 @@ export default function LobbyPage() {
           {/* Messaggio partita creata */}
           {createdId && (
             <div className="card mb-2 fade-in" style={{ borderColor: 'var(--success)', background: 'rgba(63,185,80,0.07)' }}>
-              <p className="card-title text-success"> Partita creata con successo!</p>
+              <p className="card-title text-success"> {t('createdSuccess')}</p>
               <p className="mb-1" style={{ color: 'var(--text-primary)' }}>
-                Condividi questo codice con i tuoi compagni:
+                {t('shareCode')}
               </p>
-              <div className="match-id-chip" title="Clicca per copiare" onClick={() => {
-                navigator.clipboard.writeText(createdId);
+              <div className="match-id-chip" title={t('clickToCopy')} onClick={() => {
+                navigator.clipboard.writeText(createdId).catch(() => setError(t('titleCopyFailed')));
               }}>
                 {createdId.toUpperCase()}
               </div>
               <p className="mt-1 text-muted" style={{ fontSize: '0.8rem' }}>
-                (Clicca per copiare)  Ora entra nella partita qui sotto per essere l'host.
+                ({t('clickToCopy')}) — {t('copyAndHost')}
               </p>
             </div>
           )}
@@ -132,13 +147,13 @@ export default function LobbyPage() {
               className={`btn ${activeTab === 'create' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => { setActiveTab('create'); setError(null); }}
             >
-              ➕ Crea Partita
+              {t('createMatchTab')}
             </button>
             <button
               className={`btn ${activeTab === 'join' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => { setActiveTab('join'); setError(null); }}
             >
-               Entra nella Partita
+              {t('joinMatchTab')}
             </button>
           </div>
 
@@ -152,40 +167,29 @@ export default function LobbyPage() {
           {/* ── Tab: Crea Partita ──────────────────────── */}
           {activeTab === 'create' && (
             <div className="card fade-in">
-              <p className="card-title"> Configurazione Partita</p>
+              <p className="card-title">{t('createConfig')}</p>
               <form onSubmit={handleCreate}>
                 <div className="form-group">
-                  <label htmlFor="title">Titolo della partita</label>
+                  <label htmlFor="title">{t('matchTitle')}</label>
                   <input
                     id="title" type="text" value={title}
                     onChange={e => setTitle(e.target.value)}
-                    placeholder="es Pattern Strutturali"
+                    placeholder={t('titlePlaceholder')}
                     maxLength={100}
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' }}>
                   <div className="form-group">
                     <label htmlFor="rounds">
-                      Numero di round <span style={{ color: 'var(--accent)' }}></span>
+                      {t('roundsCount')}
                     </label>
                     <input
                       id="rounds" type="range"
                       min={1} max={8} value={totalRounds}
                       onChange={e => setTotalRounds(Number(e.target.value))}
                     />
-                    {/* <small className="text-muted"></small> */}
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="duration">
-                      Timer per round <span style={{ color: 'var(--accent)' }}></span>
-                    </label>
-                    <input
-                      id="duration" type="range"
-                      min={10} max={120} step={5} value={roundDuration}
-                      onChange={e => setRoundDuration(Number(e.target.value))}
-                    />
-                    {/* <small className="text-muted">+{roundDuration / 2}s = bonus velocità</small> */}
+                    <small className="text-muted">{t('quickDemo')}</small>
                   </div>
                 </div>
 
@@ -193,10 +197,8 @@ export default function LobbyPage() {
                 <div className="card mt-2" style={{ background: 'var(--bg-secondary)', padding: '0.75rem 1rem' }}>
                   <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
                     {[
-                      { label: 'Round', value: totalRounds },
-                      { label: 'Durata', value: `${roundDuration}s` },
-                      { label: 'Punti corretta', value: '100' },
-                      { label: 'Pattern disponibili', value: '8 ' },
+                      { label: t('correctPoints'), value: t('pointsSummary') },
+                      { label: t('availablePatterns'), value: t('availableCount') },
                     ].map(item => (
                       <div key={item.label}>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{item.label}</div>
@@ -207,7 +209,7 @@ export default function LobbyPage() {
                 </div>
 
                 <button className="btn btn-primary btn-full btn-lg mt-2" disabled={loading}>
-                  {loading ? ' Creazione…' : ' Crea Partita'}
+                  {loading ? t('creating') : t('createButton')}
                 </button>
               </form>
             </div>
@@ -216,31 +218,31 @@ export default function LobbyPage() {
           {/* ── Tab: Entra in Partita ───────────────────── */}
           {activeTab === 'join' && (
             <div className="card fade-in">
-              <p className="card-title"> Unisciti alla Partita</p>
+              <p className="card-title">{t('joinTitle')}</p>
               <form onSubmit={handleJoin}>
                 <div className="form-group">
-                  <label htmlFor="matchId">Match ID</label>
+                  <label htmlFor="matchId">{t('matchId')}</label>
                   <input
                     id="matchId" type="text" value={joinMatchId}
                     onChange={e => setJoinMatchId(e.target.value.toLowerCase())}
-                    placeholder="es. a3f7b2c1"
+                    placeholder={t('matchIdPlaceholder')}
                     style={{ fontFamily: 'var(--font-mono)', fontSize: '1.1rem', letterSpacing: '0.1em' }}
                     required
                   />
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="playerName">Il tuo nome</label>
+                  <label htmlFor="playerName">{t('name')}</label>
                   <input
                     id="playerName" type="text" value={playerName}
                     onChange={e => setPlayerName(e.target.value)}
-                    placeholder="es. Mario Rossi"
+                    placeholder={t('namePlaceholder')}
                     maxLength={30} required
                   />
                 </div>
 
                 <div className="form-group">
-                  <label>Scegli la tua squadra</label>
+                  <label>{t('chooseTeam')}</label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.5rem' }}>
                     {PRESET_TEAMS.map(team => (
                       <button
@@ -257,20 +259,37 @@ export default function LobbyPage() {
                 </div>
 
                 <button className="btn btn-primary btn-full btn-lg mt-2" disabled={loading}>
-                  {loading ? ' Accesso…' : ' Entra nell\'Arena'}
+                  {loading ? t('joining') : t('joinButton')}
                 </button>
               </form>
 
               <hr className="divider" />
               <p className="text-muted text-center" style={{ fontSize: '0.85rem' }}>
-                Non hai un Match ID? Chiedi all'host della partita o{' '}
+                {t('noMatchId')}{' '}
                 <button className="btn btn-ghost" style={{ padding: '0.1rem 0.5rem', fontSize: '0.85rem' }}
-                  onClick={() => setActiveTab('create')}>crea tu una nuova partita</button>.
+                  onClick={() => setActiveTab('create')}>{t('createYourOwn')}</button>.
               </p>
             </div>
           )}
 
-         
+          {/* Info architetturale per presentazione */}
+          {/* <div className="card mt-2" style={{ padding: '1rem 1.5rem' }}> */}
+            <p className="card-title">{t('architecture')}</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '1rem' }}>
+              {[
+                { icon: '📡', title: 'WebSocket',    desc: t('realTimeUpdates') },
+                { icon: '📋', title: 'CQRS',         desc: t('commandsQueries') },
+                { icon: '🗂️', title: 'Event Sourcing', desc: t('everyActionStored') },
+                { icon: '🔍', title: 'Replay',        desc: t('stepByStepDebrief') },
+              ].map(item => (
+                <div key={item.title} style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: '1.5rem' }}>{item.icon}</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{item.title}</div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{item.desc}</div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </main>
     </div>
