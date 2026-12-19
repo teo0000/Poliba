@@ -106,7 +106,7 @@ async def lifespan(app: FastAPI):
 
     yield  # ← il server è in esecuzione tra yield e il blocco finale
 
-    logger.info("🛑 Pattern Arena API shutting down…")
+    logger.info(" Pattern Arena API shutting down…")
     # Cancella tutti i timer di round ancora attivi
     for task in _round_timers.values():
         task.cancel()
@@ -334,7 +334,7 @@ async def _round_countdown(
         return
 
     # ── Il tempo è scaduto ──────────────────────────────────────────────────
-    logger.info("⏰ Time's up! match=%s round=%d", match_id, round_number)
+    logger.info(" Time's up! match=%s round=%d", match_id, round_number)
 
     state, last_seq = load_current_state(match_id)
 
@@ -789,16 +789,16 @@ def _summarize_event(event_type: str, payload: dict) -> str:
     summaries = {
         "MatchCreated":    lambda p: f"Partita creata: '{p.get('title', '')}'",
         "PlayerJoined":    lambda p: f"{p.get('player_name', '?')} → {p.get('team_name', '?')}",
-        "MatchStarted":    lambda p: "▶ Partita avviata",
+        "MatchStarted":    lambda p: " Partita avviata",
         "RoundStarted":    lambda p: f"Round {p.get('round_number', '?')} iniziato",
         "AnswerSubmitted": lambda p: f"Squadra '{p.get('team_name', p.get('team_id', '?'))}' ha risposto",
         "AnswerEvaluated": lambda p: (
-            f"{'✅' if p.get('is_correct') else '❌'} "
+            f"{'Esatto' if p.get('is_correct') else 'Errato'} "
             f"'{p.get('team_name', p.get('team_id', '?'))}' "
             f"({p.get('points_delta', 0):+d} pt)"
         ),
         "RoundEnded":      lambda p: f"Round {p.get('round_number', '?')} concluso",
-        "MatchFinished":   lambda p: f"🏁 Vince '{p.get('winner_team_name', 'N/D')}'",
+        "MatchFinished":   lambda p: f"Ha vinto '{p.get('winner_team_name', 'N/D')}'",
     }
     factory = summaries.get(event_type)
     if factory:

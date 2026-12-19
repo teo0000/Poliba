@@ -32,9 +32,8 @@ export default function LobbyPage() {
   const [activeTab, setActiveTab] = useState<'create' | 'join'>('create');
 
   // ── Form "Crea Partita" ───────────────────────────────────
-  const [title,         setTitle]         = useState('Pattern Arena');
+  const [title,         setTitle]         = useState('');
   const [totalRounds,   setTotalRounds]   = useState(5);
-  const [roundDuration, setRoundDuration] = useState(30);
   const [createdId,     setCreatedId]     = useState<string | null>(null);
 
   // ── Form "Entra in Partita" ───────────────────────────────
@@ -51,7 +50,7 @@ export default function LobbyPage() {
     e.preventDefault();
     setLoading(true); setError(null);
     try {
-      const result = await createMatch(title.trim() || 'Pattern Arena', totalRounds, roundDuration);
+      const result = await createMatch(title.trim() || 'Pattern Arena', totalRounds, 30);
       setCreatedId(result.match_id);
       setJoinMatchId(result.match_id);  // pre-compila il campo join
       setActiveTab('join');             // passa alla tab join
@@ -97,7 +96,7 @@ export default function LobbyPage() {
       {/* ── Header ───────────────────────────────────────── */}
       <header className="app-header">
         <div className="container">
-          <div className="app-logo">🎮 Pattern <span>Arena</span></div>
+          <div className="app-logo"> Pattern <span>Arena</span></div>
           <span className="text-muted" style={{ fontSize: '0.85rem' }}>
             {t('welcomeSubtitle')}
           </span>
@@ -127,7 +126,7 @@ export default function LobbyPage() {
           {/* Messaggio partita creata */}
           {createdId && (
             <div className="card mb-2 fade-in" style={{ borderColor: 'var(--success)', background: 'rgba(63,185,80,0.07)' }}>
-              <p className="card-title text-success">✅ {t('createdSuccess')}</p>
+              <p className="card-title text-success"> {t('createdSuccess')}</p>
               <p className="mb-1" style={{ color: 'var(--text-primary)' }}>
                 {t('shareCode')}
               </p>
@@ -161,7 +160,7 @@ export default function LobbyPage() {
           {/* Messaggio errore */}
           {error && (
             <div className="card mb-2" style={{ borderColor: 'var(--error)', background: 'rgba(248,81,73,0.07)' }}>
-              <p className="text-error">⚠️ {error}</p>
+              <p className="text-error"> {error}</p>
             </div>
           )}
 
@@ -180,10 +179,10 @@ export default function LobbyPage() {
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' }}>
                   <div className="form-group">
                     <label htmlFor="rounds">
-                      {t('roundsCount')} <span style={{ color: 'var(--accent)' }}>{totalRounds}</span>
+                      {t('roundsCount')}
                     </label>
                     <input
                       id="rounds" type="range"
@@ -192,25 +191,12 @@ export default function LobbyPage() {
                     />
                     <small className="text-muted">{t('quickDemo')}</small>
                   </div>
-                  <div className="form-group">
-                    <label htmlFor="duration">
-                      {t('durationPerRound')} <span style={{ color: 'var(--accent)' }}>{roundDuration}s</span>
-                    </label>
-                    <input
-                      id="duration" type="range"
-                      min={10} max={120} step={5} value={roundDuration}
-                      onChange={e => setRoundDuration(Number(e.target.value))}
-                    />
-                    <small className="text-muted">{t('speedBonus', { seconds: roundDuration / 2 })}</small>
-                  </div>
                 </div>
 
                 {/* Riepilogo */}
                 <div className="card mt-2" style={{ background: 'var(--bg-secondary)', padding: '0.75rem 1rem' }}>
                   <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
                     {[
-                      { label: t('round'), value: totalRounds },
-                      { label: t('durationPerRound'), value: `${roundDuration}s` },
                       { label: t('correctPoints'), value: t('pointsSummary') },
                       { label: t('availablePatterns'), value: t('availableCount') },
                     ].map(item => (

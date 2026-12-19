@@ -84,7 +84,7 @@ class Logger:
             "Il Singleton garantisce che una classe abbia una sola istanza e fornisce un punto "
             "di accesso globale. Il metodo __new__ controlla se _instance è None: solo al primo "
             "accesso crea l'oggetto, poi restituisce sempre lo stesso. "
-            "⚠️ Attenzione: il Singleton crea accoppiamento globale — usalo solo per "
+            " Attenzione: il Singleton crea accoppiamento globale — usalo solo per "
             "logging, configurazione e connection pool."
         ),
     ),
@@ -214,7 +214,7 @@ class OrderSubject:
             "L'Observer (Publish-Subscribe) definisce una dipendenza 1-a-molti: quando il Subject "
             "cambia stato, tutti gli Observer registrati vengono notificati automaticamente. "
             "Il Subject non conosce le classi concrete degli osservatori (solo l'interfaccia). "
-            "💡 È la base degli event system, dei framework reactive e del WebSocket "
+            " È la base degli event system, dei framework reactive e del WebSocket "
             "usato in questo stesso progetto!"
         ),
     ),
@@ -261,7 +261,7 @@ class MilkDecorator(Beverage):
             "modificarlo né usare l'ereditarietà multipla. Ogni decorator implementa la stessa "
             "interfaccia del componente e contiene un riferimento ad esso. "
             "MilkDecorator(Coffee()) aggiunge il latte senza toccare Coffee. "
-            "💡 È lo stesso meccanismo dei decoratori Python (@functools.wraps, @property)."
+            " È lo stesso meccanismo dei decoratori Python (@functools.wraps, @property)."
         ),
     ),
 
@@ -344,7 +344,7 @@ class IdleState:
             "stato interno cambia, apparendo come se cambiasse classe. Ogni stato è una classe "
             "separata con la stessa interfaccia. Il Context delega al suo stato corrente, che "
             "può transitare ad altri stati. "
-            "💡 Il match in questo progetto usa esattamente questo: WAITING → RUNNING → FINISHED."
+            " Il match in questo progetto usa esattamente questo: WAITING → RUNNING → FINISHED."
         ),
     ),
 
@@ -391,7 +391,7 @@ class Editor:
             "Il Command incapsula una richiesta come oggetto, permettendo di parametrizzare "
             "i client, fare coda di operazioni, loggare e supportare undo/redo. "
             "La storia dei comandi è una lista: undo() chiama il metodo inverso dell'ultimo. "
-            "💡 CQRS (l'architettura di questo progetto!) è un'evoluzione del Command: ogni "
+            " CQRS (l'architettura di questo progetto!) è un'evoluzione del Command: ogni "
             "comando genera un evento immutabile anziché modificare direttamente lo stato."
         ),
     ),
