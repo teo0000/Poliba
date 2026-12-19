@@ -97,25 +97,25 @@ export default function LobbyPage() {
         <div className="container">
           <div className="app-logo">🎮 Pattern <span>Arena</span></div>
           <span className="text-muted" style={{ fontSize: '0.85rem' }}>
-            Real-Time Multiplayer Serious Game — Politecnico di Bari
+             Politecnico di Bari
           </span>
         </div>
       </header>
 
       {/* ── Hero ─────────────────────────────────────────── */}
-      <div style={{
+      {/* <div style={{
         background: 'linear-gradient(135deg, rgba(99,102,241,0.15) 0%, rgba(99,102,241,0.03) 100%)',
         borderBottom: '1px solid var(--border)',
         padding: '3rem 0',
       }}>
         <div className="container text-center">
-          <h1>Benvenuto nell'Arena 🏆</h1>
+          <h1>Benvenuto nell'Arena </h1>
           <p className="mt-1" style={{ maxWidth: 520, margin: '0.5rem auto 0' }}>
             Compete in tempo reale con i tuoi compagni nel riconoscere i <strong style={{ color: 'var(--accent)' }}>Design Pattern</strong>.
             Vince la squadra più veloce e precisa!
           </p>
         </div>
-      </div>
+      </div> */}
 
       {/* ── Contenuto principale ─────────────────────────── */}
       <main style={{ flex: 1, padding: '2.5rem 0' }}>
@@ -124,7 +124,7 @@ export default function LobbyPage() {
           {/* Messaggio partita creata */}
           {createdId && (
             <div className="card mb-2 fade-in" style={{ borderColor: 'var(--success)', background: 'rgba(63,185,80,0.07)' }}>
-              <p className="card-title text-success">✅ Partita creata con successo!</p>
+              <p className="card-title text-success"> Partita creata con successo!</p>
               <p className="mb-1" style={{ color: 'var(--text-primary)' }}>
                 Condividi questo codice con i tuoi compagni:
               </p>
@@ -134,7 +134,7 @@ export default function LobbyPage() {
                 {createdId.toUpperCase()}
               </div>
               <p className="mt-1 text-muted" style={{ fontSize: '0.8rem' }}>
-                (Clicca per copiare) — Ora entra nella partita qui sotto per essere l'host.
+                (Clicca per copiare)  Ora entra nella partita qui sotto per essere l'host.
               </p>
             </div>
           )}
@@ -151,21 +151,21 @@ export default function LobbyPage() {
               className={`btn ${activeTab === 'join' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => { setActiveTab('join'); setError(null); }}
             >
-              🚪 Entra in Partita
+               Entra nella Partita
             </button>
           </div>
 
           {/* Messaggio errore */}
           {error && (
             <div className="card mb-2" style={{ borderColor: 'var(--error)', background: 'rgba(248,81,73,0.07)' }}>
-              <p className="text-error">⚠️ {error}</p>
+              <p className="text-error"> {error}</p>
             </div>
           )}
 
           {/* ── Tab: Crea Partita ──────────────────────── */}
           {activeTab === 'create' && (
             <div className="card fade-in">
-              <p className="card-title">🎮 Configurazione Partita</p>
+              <p className="card-title"> Configurazione Partita</p>
               <form onSubmit={handleCreate}>
                 <div className="form-group">
                   <label htmlFor="title">Titolo della partita</label>
@@ -220,7 +220,7 @@ export default function LobbyPage() {
                 </div>
 
                 <button className="btn btn-primary btn-full btn-lg mt-2" disabled={loading}>
-                  {loading ? '⏳ Creazione…' : '🚀 Crea Partita'}
+                  {loading ? ' Creazione…' : ' Crea Partita'}
                 </button>
               </form>
             </div>
@@ -229,7 +229,7 @@ export default function LobbyPage() {
           {/* ── Tab: Entra in Partita ───────────────────── */}
           {activeTab === 'join' && (
             <div className="card fade-in">
-              <p className="card-title">🚪 Unisciti alla Partita</p>
+              <p className="card-title"> Unisciti alla Partita</p>
               <form onSubmit={handleJoin}>
                 <div className="form-group">
                   <label htmlFor="matchId">Match ID</label>
@@ -270,7 +270,7 @@ export default function LobbyPage() {
                 </div>
 
                 <button className="btn btn-primary btn-full btn-lg mt-2" disabled={loading}>
-                  {loading ? '⏳ Accesso…' : '🎮 Entra nell\'Arena'}
+                  {loading ? ' Accesso…' : ' Entra nell\'Arena'}
                 </button>
               </form>
 
