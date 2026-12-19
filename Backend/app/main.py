@@ -49,6 +49,7 @@ import time
 from contextlib import asynccontextmanager
 from typing import Dict, List, Optional
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -70,12 +71,12 @@ from app.projections import build_match_view, build_replay_step_view
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# La stringa di connessione viene iniettata via variabile d'ambiente
-# (impostata in docker-compose.yml). Il default è per sviluppo locale.
-DATABASE_URL: str = os.getenv(
-    "DATABASE_URL",
-    "postgresql://arena_user:arena_password@localhost:5432/pattern_arena",
-)
+load_dotenv()
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+if not DATABASE_URL:
+    raise RuntimeError(
+        "DATABASE_URL is required. Set it in the project-root .env file or environment."
+    )
 
 # ─────────────────────────────────────────────────────────────────────────────
 # ISTANZE GLOBALI (Singleton pattern — vedi sfida #1!)
@@ -94,19 +95,18 @@ async def lifespan(app: FastAPI):
     Il lifespan gestisce le operazioni da eseguire all'avvio e allo spegnimento.
     È il posto giusto per verificare la connessione al DB.
     """
-    logger.info("🚀 Pattern Arena API starting up…")
+    logger.info(" Pattern Arena API starting up…")
     # Verifica che il DB sia raggiungibile (lo schema è già creato da init.sql)
     try:
         store.list_all_matches()   # query leggera per testare la connessione
-        logger.info(" Database connection OK")
-    except Exception as exc:
-        logger.error(" Database connection failed: %s", exc)
-        # Non blocchiamo l'avvio — il DB potrebbe ancora non essere pronto
-        # (ma depends_on + healthcheck in docker-compose dovrebbe prevenirlo)
+    except Exception:
+        logger.exception("Database connection failed")
+        raise
+    logger.info(" Database connection OK")
 
     yield  # ← il server è in esecuzione tra yield e il blocco finale
 
-    logger.info("Pattern Arena API shutting down…")
+    logger.info(" Pattern Arena API shutting down…")
     # Cancella tutti i timer di round ancora attivi
     for task in _round_timers.values():
         task.cancel()
@@ -334,7 +334,7 @@ async def _round_countdown(
         return
 
     # ── Il tempo è scaduto ──────────────────────────────────────────────────
-    logger.info(" Time's up! match=%s round=%d", match_id, round_number)
+    logger.info("⏰ Time's up! match=%s round=%d", match_id, round_number)
 
     state, last_seq = load_current_state(match_id)
 
@@ -503,6 +503,7 @@ async def send_command(match_id: str, cmd: CommandRequest):
 
     state, last_seq = load_current_state(match_id)
     events_to_emit  = []  # lista di (event_type, payload) da emettere in sequenza
+    all_teams_answered = False
 
     # ── Passo 2: Validazione e generazione eventi per comando ────────────────
     ctype = cmd.command_type
@@ -615,10 +616,12 @@ async def send_command(match_id: str, cmd: CommandRequest):
         # Se tutte le squadre hanno risposto, cancella il timer anticipatamente
         # (aggiornamento ottimistico: contiamo anche questa risposta)
         teams_that_answered = len(state.round_answers) + 1  # +1 = questa risposta
-        if teams_that_answered >= len(state.teams) and match_id in _round_timers:
-            logger.info("All teams answered, cancelling timer for match=%s", match_id)
-            _round_timers[match_id].cancel()
-            _round_timers.pop(match_id, None)
+        if teams_that_answered >= len(state.teams):
+            all_teams_answered = True
+            if match_id in _round_timers:
+                logger.info("All teams answered, cancelling timer for match=%s", match_id)
+                _round_timers[match_id].cancel()
+                _round_timers.pop(match_id, None)
 
     # ── FinishMatch: termina manualmente la partita ───────────────────────────
     elif ctype == "FinishMatch":
@@ -644,10 +647,33 @@ async def send_command(match_id: str, cmd: CommandRequest):
 
     # ── Passo 3: Salva tutti gli eventi generati e aggiorna lo stato ─────────
     last_event = None
+    events_emitted = len(events_to_emit)
     for event_type, payload in events_to_emit:
         last_seq  += 1
         last_event = emit_event(match_id, last_seq, event_type, payload)
         state      = apply_event(state, last_event)
+
+    if all_teams_answered:
+        last_seq += 1
+        last_event = emit_event(match_id, last_seq, "RoundEnded", {
+            "round_number": state.current_round,
+            "correct_option": challenge.correct_option,
+        })
+        state = apply_event(state, last_event)
+        events_emitted += 1
+
+        if state.current_round >= state.total_rounds:
+            teams_sorted = sorted(
+                state.teams.values(),
+                key=lambda team: (-team.score, -team.correct_answers),
+            )
+            last_seq += 1
+            last_event = emit_event(match_id, last_seq, "MatchFinished", {
+                "winner_team_id": teams_sorted[0].team_id if teams_sorted else "",
+                "winner_team_name": teams_sorted[0].team_name if teams_sorted else "N/D",
+            })
+            state = apply_event(state, last_event)
+            events_emitted += 1
 
     # ── Passo 4: Costruisci la vista e fai broadcast WebSocket ───────────────
     view = build_match_view(state)
@@ -671,7 +697,7 @@ async def send_command(match_id: str, cmd: CommandRequest):
         "status":          "ok",
         "command_type":    ctype,
         "sequence_number": last_seq,
-        "events_emitted":  len(events_to_emit),
+        "events_emitted":  events_emitted,
         "view":            view,
     }
 
@@ -772,7 +798,7 @@ def _summarize_event(event_type: str, payload: dict) -> str:
             f"({p.get('points_delta', 0):+d} pt)"
         ),
         "RoundEnded":      lambda p: f"Round {p.get('round_number', '?')} concluso",
-        "MatchFinished":   lambda p: f"Vince'{p.get('winner_team_name', 'N/D')}'",
+        "MatchFinished":   lambda p: f"🏁 Vince '{p.get('winner_team_name', 'N/D')}'",
     }
     factory = summaries.get(event_type)
     if factory:

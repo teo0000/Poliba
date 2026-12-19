@@ -87,6 +87,7 @@ def build_match_view(state: MatchState) -> Dict:
         "title":                state.title,
         "status":               state.status,          # WAITING | RUNNING | FINISHED
         "current_round":        state.current_round,
+        "round_completed":      state.round_completed,
         "total_rounds":         state.total_rounds,
         "round_duration_secs":  state.round_duration_secs,
         "current_challenge_id": state.current_challenge_id,
