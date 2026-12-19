@@ -167,7 +167,7 @@ export default function LobbyPage() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div className="form-group">
                     <label htmlFor="rounds">
-                      Numero di round <span style={{ color: 'var(--accent)' }}>{totalRounds}</span>
+                      Numero di round <span style={{ color: 'var(--accent)' }}></span>
                     </label>
                     <input
                       id="rounds" type="range"
