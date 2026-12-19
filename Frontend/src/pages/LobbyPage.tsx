@@ -273,7 +273,7 @@ export default function LobbyPage() {
           )}
 
           {/* Info architetturale per presentazione */}
-          <div className="card mt-2" style={{ padding: '1rem 1.5rem' }}>
+          {/* <div className="card mt-2" style={{ padding: '1rem 1.5rem' }}>
             <p className="card-title">{t('architecture')}</p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '1rem' }}>
               {[
@@ -289,7 +289,7 @@ export default function LobbyPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </div> */}
         </div>
       </main>
     </div>
