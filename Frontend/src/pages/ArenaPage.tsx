@@ -32,8 +32,13 @@ export default function ArenaPage() {
   const [session] = useState<PlayerSession | null>(() => {
     const raw = sessionStorage.getItem('playerSession');
     if (!raw) return null;
-    const s: PlayerSession = JSON.parse(raw);
-    return s.matchId === matchId ? s : null;
+    try {
+      const s = JSON.parse(raw) as PlayerSession;
+      return s.matchId === matchId ? s : null;
+    } catch {
+      sessionStorage.removeItem('playerSession');
+      return null;
+    }
   });
 
   // Redirect alla lobby se non c'è sessione

@@ -57,7 +57,14 @@ export function useMatchWebSocket(matchId: string | undefined): UseMatchWebSocke
     };
 
     ws.onmessage = (event: MessageEvent<string>) => {
-      const msg: WSMessage = JSON.parse(event.data);
+      let msg: WSMessage;
+      try {
+        if (!event.data) throw new Error('Messaggio WebSocket vuoto');
+        msg = JSON.parse(event.data) as WSMessage;
+      } catch (error) {
+        console.error('[WS] Messaggio non valido:', error);
+        return;
+      }
 
       // Il server invia heartbeat ogni 60s — rispondiamo con "ping"
       if (msg.type === 'HEARTBEAT') {

@@ -16,13 +16,25 @@ const API = '/api';
 
 /** Helper interno: lancia un errore leggibile se la risposta non è OK */
 async function handleResponse<T>(res: Response): Promise<T> {
-  if (res.ok) return res.json() as Promise<T>;
+  const text = await res.text();
+
+  if (res.ok) {
+    if (!text) throw new Error(`Il server ha restituito una risposta vuota (HTTP ${res.status}).`);
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      throw new Error(`Risposta JSON non valida dal server (HTTP ${res.status}).`);
+    }
+  }
+
   let detail = `HTTP ${res.status}`;
+  if (!text) throw new Error(detail);
+
   try {
-    const body = await res.json();
+    const body = JSON.parse(text);
     detail = body.detail ?? JSON.stringify(body);
   } catch {
-    detail = await res.text();
+    detail = text;
   }
   throw new Error(detail);
 }
