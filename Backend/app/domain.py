@@ -123,7 +123,7 @@ def apply_event(state: Optional[MatchState], event: DomainEvent) -> MatchState:
         state.total_rounds        = int(data.get("total_rounds", 5))
         state.round_duration_secs = int(data.get("round_duration_secs", 30))
         state.status              = "WAITING"
-        state.history_log.append(f" Partita creata: '{state.title}' "
+        state.history_log.append(f"🎮 Partita creata: '{state.title}' "
                                   f"({state.total_rounds} round, {state.round_duration_secs}s/round)")
 
     # ── PlayerJoined ─────────────────────────────────────────────────────────
@@ -149,7 +149,7 @@ def apply_event(state: Optional[MatchState], event: DomainEvent) -> MatchState:
         # Reset risposte: ogni round ricomincia da zero
         state.round_answers       = {}
         state.history_log.append(
-            f"  Round {state.current_round}/{state.total_rounds} iniziato "
+            f"⏱️  Round {state.current_round}/{state.total_rounds} iniziato "
             f"(sfida #{state.current_challenge_id})"
         )
 
@@ -161,7 +161,7 @@ def apply_event(state: Optional[MatchState], event: DomainEvent) -> MatchState:
         state.round_answers[team_id] = selected
         team_name = state.teams.get(team_id, TeamScore(team_id, "?")).team_name
         state.history_log.append(
-            f" Squadra '{team_name}' ha risposto al round {state.current_round}"
+            f"📝 Squadra '{team_name}' ha risposto al round {state.current_round}"
         )
 
     # ── AnswerEvaluated ───────────────────────────────────────────────────────
@@ -183,7 +183,7 @@ def apply_event(state: Optional[MatchState], event: DomainEvent) -> MatchState:
         esito     = " corretta" if is_correct else " errata"
         team_name = state.teams.get(team_id, TeamScore(team_id, "?")).team_name
         state.history_log.append(
-            f" Squadra '{team_name}' — risposta {esito} "
+            f"🏆 Squadra '{team_name}' — risposta {esito} "
             f"({points_delta:+d} pt, totale: {state.teams.get(team_id, TeamScore(team_id,'?')).score})"
         )
 
@@ -193,7 +193,7 @@ def apply_event(state: Optional[MatchState], event: DomainEvent) -> MatchState:
         correct_option = data.get("correct_option", "?")
         state.round_completed = True
         state.history_log.append(
-            f" Round {round_num} terminato. Risposta corretta: '{correct_option}'"
+            f"⏰ Round {round_num} terminato. Risposta corretta: '{correct_option}'"
         )
 
     # ── MatchFinished ─────────────────────────────────────────────────────────
@@ -201,7 +201,7 @@ def apply_event(state: Optional[MatchState], event: DomainEvent) -> MatchState:
         state.status = "FINISHED"
         winner = data.get("winner_team_name", "N/D")
         state.history_log.append(
-            f" Partita conclusa! Vincitore: '{winner}'. Debriefing disponibile."
+            f"🏁 Partita conclusa! Vincitore: '{winner}'. Debriefing disponibile."
         )
 
     return state

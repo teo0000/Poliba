@@ -231,7 +231,7 @@ export default function DebriefingPage() {
 
                   {/* Info stato partita */}
                   <div className="card">
-                    <p className="card-title">Stato al passo {step}</p>
+                    <p className="card-title">📊 Stato al passo {step}</p>
                     <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
                       <div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Stato</div>
@@ -254,7 +254,7 @@ export default function DebriefingPage() {
 
                   {/* Classifica parziale */}
                   <div className="card">
-                    <p className="card-title">🏆 Classifica </p>
+                    <p className="card-title">🏆 Classifica a questo punto</p>
                     {currentStep.leaderboard.length > 0 ? (
                       <ul className="leaderboard-list">
                         {currentStep.leaderboard.map((team, i) => (
@@ -275,7 +275,7 @@ export default function DebriefingPage() {
 
                   {/* Log storico fino a questo step */}
                   <div className="card">
-                    <p className="card-title"> Log al passo {step}</p>
+                    <p className="card-title">📋 Log al passo {step}</p>
                     <div className="history-log">
                       {[...currentStep.history_log].reverse().map((entry, i) => (
                         <div key={i} className="log-entry">{entry}</div>
@@ -290,7 +290,7 @@ export default function DebriefingPage() {
                     <DebriefingChallengePanel challenge={currentStep.challenge} />
                   ) : (
                     <div className="card text-center" style={{ padding: '3rem 1rem' }}>
-                      <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}></div>
+                      <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📖</div>
                       <p className="text-muted">
                         {currentStep.status === 'WAITING'
                           ? 'La partita non è ancora iniziata in questo passo.'
@@ -304,7 +304,7 @@ export default function DebriefingPage() {
 
             {/* ── Timeline completa ─────────────────────── */}
             <div className="card mt-2">
-              <p className="card-title"> Timeline completa — clicca su un evento per saltarci</p>
+              <p className="card-title">📅 Timeline completa — clicca su un evento per saltarci</p>
               <div className="timeline">
                 {timeline.steps.map((s: TimelineStep) => {
                   let cls = stepBadgeClass(s.event_type);
@@ -349,7 +349,7 @@ function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<Replay
       {/* Header */}
       <div className="card">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-          <span style={{ fontSize: '1.6rem' }}></span>
+          <span style={{ fontSize: '1.6rem' }}>🧩</span>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <strong style={{ fontSize: '1.2rem' }}>{challenge.pattern_name}</strong>
@@ -387,7 +387,7 @@ function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<Replay
                 style={{ cursor: 'default' }}
               >
                 <span className="option-id" style={{ color: isCorrect ? 'var(--success)' : undefined }}>
-                  {isCorrect ? '' : opt.id}
+                  {isCorrect ? '✅' : opt.id}
                 </span>
                 <span>{opt.label}</span>
               </div>
@@ -402,7 +402,7 @@ function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<Replay
           borderColor: 'rgba(99,102,241,0.3)',
           background: 'rgba(99,102,241,0.05)',
         }}>
-          <p className="card-title text-accent"> Spiegazione del Pattern</p>
+          <p className="card-title text-accent">💡 Spiegazione del Pattern</p>
           <p style={{ lineHeight: 1.75, color: 'var(--text-primary)', fontSize: '0.95rem' }}>
             {challenge.explanation}
           </p>
@@ -418,7 +418,7 @@ function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<Replay
           border: '1px solid rgba(63,185,80,0.3)',
           borderRadius: 'var(--radius)',
         }}>
-          <span style={{ fontSize: '1.2rem' }}></span>
+          <span style={{ fontSize: '1.2rem' }}>✅</span>
           <span>
             Risposta corretta: <strong style={{ color: 'var(--success)' }}>opzione {challenge.correct_option}</strong>
           </span>
