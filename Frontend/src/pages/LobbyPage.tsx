@@ -174,18 +174,18 @@ export default function LobbyPage() {
                       min={1} max={8} value={totalRounds}
                       onChange={e => setTotalRounds(Number(e.target.value))}
                     />
-                    <small className="text-muted">1 = demo rapida, 8 = partita completa</small>
+                    {/* <small className="text-muted"></small> */}
                   </div>
                   <div className="form-group">
                     <label htmlFor="duration">
-                      Timer per round <span style={{ color: 'var(--accent)' }}>{roundDuration}s</span>
+                      Timer per round <span style={{ color: 'var(--accent)' }}></span>
                     </label>
                     <input
                       id="duration" type="range"
                       min={10} max={120} step={5} value={roundDuration}
                       onChange={e => setRoundDuration(Number(e.target.value))}
                     />
-                    <small className="text-muted">+{roundDuration / 2}s = bonus velocità</small>
+                    {/* <small className="text-muted">+{roundDuration / 2}s = bonus velocità</small> */}
                   </div>
                 </div>
 
@@ -194,7 +194,7 @@ export default function LobbyPage() {
                   <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
                     {[
                       { label: 'Round', value: totalRounds },
-                      { label: 'Durata/round', value: `${roundDuration}s` },
+                      { label: 'Durata', value: `${roundDuration}s` },
                       { label: 'Punti corretta', value: '100 + 50 (velocità)' },
                       { label: 'Pattern', value: '8 disponibili' },
                     ].map(item => (
