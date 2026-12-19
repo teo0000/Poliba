@@ -30,7 +30,7 @@ export default function LobbyPage() {
   const [activeTab, setActiveTab] = useState<'create' | 'join'>('create');
 
   // ── Form "Crea Partita" ───────────────────────────────────
-  const [title,         setTitle]         = useState('Pattern Arena');
+  const [title,         setTitle]         = useState('');
   const [totalRounds,   setTotalRounds]   = useState(5);
   const [roundDuration, setRoundDuration] = useState(30);
   const [createdId,     setCreatedId]     = useState<string | null>(null);
