@@ -285,8 +285,8 @@ export default function LobbyPage() {
 
           {/* Info architetturale per presentazione */}
           <div className="card mt-2" style={{ padding: '1rem 1.5rem' }}>
-            <p className="card-title">ℹ️ Architettura del Sistema</p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '1rem' }}>
+            <p className="card-title">ℹ Architettura del Sistema</p>
+            {/* <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '1rem' }}>
               {[
                 { icon: '📡', title: 'WebSocket',    desc: 'Aggiornamenti real-time' },
                 { icon: '📋', title: 'CQRS',         desc: 'Comandi separati da Query' },
@@ -299,7 +299,7 @@ export default function LobbyPage() {
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{item.desc}</div>
                 </div>
               ))}
-            </div>
+            </div> */}
           </div>
         </div>
       </main>
