@@ -97,25 +97,12 @@ export default function LobbyPage() {
         <div className="container">
           <div className="app-logo">🎮 Pattern <span>Arena</span></div>
           <span className="text-muted" style={{ fontSize: '0.85rem' }}>
-             Politecnico di Bari
+             Politecnico di Bari, facoltà di Ingegneria informatica, Corso di Ingegneria del Software — a.a. 2026/27. Pagliari Teodoro
           </span>
         </div>
       </header>
 
-      {/* ── Hero ─────────────────────────────────────────── */}
-      {/* <div style={{
-        background: 'linear-gradient(135deg, rgba(99,102,241,0.15) 0%, rgba(99,102,241,0.03) 100%)',
-        borderBottom: '1px solid var(--border)',
-        padding: '3rem 0',
-      }}>
-        <div className="container text-center">
-          <h1>Benvenuto nell'Arena </h1>
-          <p className="mt-1" style={{ maxWidth: 520, margin: '0.5rem auto 0' }}>
-            Compete in tempo reale con i tuoi compagni nel riconoscere i <strong style={{ color: 'var(--accent)' }}>Design Pattern</strong>.
-            Vince la squadra più veloce e precisa!
-          </p>
-        </div>
-      </div> */}
+
 
       {/* ── Contenuto principale ─────────────────────────── */}
       <main style={{ flex: 1, padding: '2.5rem 0' }}>
