@@ -78,6 +78,7 @@ class MatchState:
     title:               str              = ""
     status:              str              = "WAITING"   # WAITING→RUNNING→FINISHED
     current_round:       int              = 0
+    round_completed:     bool             = False
     total_rounds:        int              = 0
     round_duration_secs: int              = 30          # durata timer di ogni round
     teams:               Dict[str, TeamScore] = field(default_factory=dict)
@@ -138,11 +139,12 @@ def apply_event(state: Optional[MatchState], event: DomainEvent) -> MatchState:
     # ── MatchStarted ─────────────────────────────────────────────────────────
     elif etype == "MatchStarted":
         state.status = "RUNNING"
-        state.history_log.append(" Partita avviata! Che il gioco abbia inizio.")
+        state.history_log.append("Partita avviata! Che il gioco abbia inizio.")
 
     # ── RoundStarted ─────────────────────────────────────────────────────────
     elif etype == "RoundStarted":
         state.current_round       = int(data["round_number"])
+        state.round_completed     = False
         state.current_challenge_id = int(data["challenge_id"])
         # Reset risposte: ogni round ricomincia da zero
         state.round_answers       = {}
@@ -178,7 +180,7 @@ def apply_event(state: Optional[MatchState], event: DomainEvent) -> MatchState:
             if round_num not in state.teams[team_id].answered_rounds:
                 state.teams[team_id].answered_rounds.append(round_num)
 
-        esito     = "✅ corretta" if is_correct else "❌ errata"
+        esito     = " corretta" if is_correct else " errata"
         team_name = state.teams.get(team_id, TeamScore(team_id, "?")).team_name
         state.history_log.append(
             f" Squadra '{team_name}' — risposta {esito} "
@@ -189,6 +191,7 @@ def apply_event(state: Optional[MatchState], event: DomainEvent) -> MatchState:
     elif etype == "RoundEnded":
         round_num      = int(data["round_number"])
         correct_option = data.get("correct_option", "?")
+        state.round_completed = True
         state.history_log.append(
             f" Round {round_num} terminato. Risposta corretta: '{correct_option}'"
         )

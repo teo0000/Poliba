@@ -174,12 +174,12 @@ def _describe_event(event_type: str, payload: Dict) -> str:
         "RoundStarted":    lambda p: f"Inizia il Round {p.get('round_number', '?')} — sfida #{p.get('challenge_id', '?')}",
         "AnswerSubmitted": lambda p: f"Squadra '{p.get('team_name', p.get('team_id', '?'))}' ha inviato la risposta",
         "AnswerEvaluated": lambda p: (
-            f"Risposta {'✅ corretta' if p.get('is_correct') else '❌ errata'} "
+            f"Risposta {' corretta' if p.get('is_correct') else ' errata'} "
             f"per la squadra '{p.get('team_name', p.get('team_id', '?'))}' "
             f"({p.get('points_delta', 0):+d} punti)"
         ),
         "RoundEnded":      lambda p: f"Round {p.get('round_number', '?')} terminato. Risposta corretta: '{p.get('correct_option', '?')}'",
-        "MatchFinished":   lambda p: f"🏁 Partita conclusa! Vincitore: '{p.get('winner_team_name', 'N/D')}'",
+        "MatchFinished":   lambda p: f"Partita conclusa! Vincitore: '{p.get('winner_team_name', 'N/D')}'",
     }
 
     factory = descriptions.get(event_type)

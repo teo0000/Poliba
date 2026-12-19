@@ -334,7 +334,7 @@ async def _round_countdown(
         return
 
     # ── Il tempo è scaduto ──────────────────────────────────────────────────
-    logger.info("⏰ Time's up! match=%s round=%d", match_id, round_number)
+    logger.info(" Time's up! match=%s round=%d", match_id, round_number)
 
     state, last_seq = load_current_state(match_id)
 
