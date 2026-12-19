@@ -195,8 +195,8 @@ export default function LobbyPage() {
                     {[
                       { label: 'Round', value: totalRounds },
                       { label: 'Durata', value: `${roundDuration}s` },
-                      { label: 'Punti corretta', value: '100 + 50 (velocità)' },
-                      { label: 'Pattern', value: '8 disponibili' },
+                      { label: 'Punti corretta', value: '100' },
+                      { label: 'Pattern disponibili', value: '8 ' },
                     ].map(item => (
                       <div key={item.label}>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{item.label}</div>
