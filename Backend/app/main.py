@@ -98,15 +98,15 @@ async def lifespan(app: FastAPI):
     # Verifica che il DB sia raggiungibile (lo schema è già creato da init.sql)
     try:
         store.list_all_matches()   # query leggera per testare la connessione
-        logger.info("✅ Database connection OK")
+        logger.info(" Database connection OK")
     except Exception as exc:
-        logger.error("❌ Database connection failed: %s", exc)
+        logger.error(" Database connection failed: %s", exc)
         # Non blocchiamo l'avvio — il DB potrebbe ancora non essere pronto
         # (ma depends_on + healthcheck in docker-compose dovrebbe prevenirlo)
 
     yield  # ← il server è in esecuzione tra yield e il blocco finale
 
-    logger.info("🛑 Pattern Arena API shutting down…")
+    logger.info("Pattern Arena API shutting down…")
     # Cancella tutti i timer di round ancora attivi
     for task in _round_timers.values():
         task.cancel()
@@ -772,7 +772,7 @@ def _summarize_event(event_type: str, payload: dict) -> str:
             f"({p.get('points_delta', 0):+d} pt)"
         ),
         "RoundEnded":      lambda p: f"Round {p.get('round_number', '?')} concluso",
-        "MatchFinished":   lambda p: f"🏁 Vince '{p.get('winner_team_name', 'N/D')}'",
+        "MatchFinished":   lambda p: f"Vince'{p.get('winner_team_name', 'N/D')}'",
     }
     factory = summaries.get(event_type)
     if factory:

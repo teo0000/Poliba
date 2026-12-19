@@ -283,24 +283,7 @@ export default function LobbyPage() {
             </div>
           )}
 
-          {/* Info architetturale per presentazione */}
-          <div className="card mt-2" style={{ padding: '1rem 1.5rem' }}>
-            <p className="card-title">ℹ Architettura del Sistema</p>
-            {/* <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '1rem' }}>
-              {[
-                { icon: '📡', title: 'WebSocket',    desc: 'Aggiornamenti real-time' },
-                { icon: '📋', title: 'CQRS',         desc: 'Comandi separati da Query' },
-                { icon: '🗂️', title: 'Event Sourcing', desc: 'Ogni azione salvata' },
-                { icon: '🔍', title: 'Replay',        desc: 'Debriefing step-by-step' },
-              ].map(item => (
-                <div key={item.title} style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: '1.5rem' }}>{item.icon}</div>
-                  <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{item.title}</div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{item.desc}</div>
-                </div>
-              ))}
-            </div> */}
-          </div>
+         
         </div>
       </main>
     </div>

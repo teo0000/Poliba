@@ -237,7 +237,7 @@ export default function ArenaPage() {
                   />
                 ) : (
                   <div className="card text-center">
-                    <p className="text-muted">⏳ Caricamento sfida in corso…</p>
+                    <p className="text-muted"> Caricamento sfida in corso…</p>
                   </div>
                 )}
 
