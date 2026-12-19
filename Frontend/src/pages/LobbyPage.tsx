@@ -159,7 +159,7 @@ export default function LobbyPage() {
                   <input
                     id="title" type="text" value={title}
                     onChange={e => setTitle(e.target.value)}
-                    placeholder="es. Lezione 7 — Pattern Strutturali"
+                    placeholder="es Pattern Strutturali"
                     maxLength={100}
                   />
                 </div>
