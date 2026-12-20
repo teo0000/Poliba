@@ -109,7 +109,7 @@ Supabase.
 
 ## Run locally
 
-This branch does not contain a `docker-compose.yml` or Dockerfiles. The
+This branch does not contain a `docker-compose.yml` or Dockerfiles. If can found on repository github: https://github.com/teo0000/Poliba.git The
 `Frontend/nginx.conf` is present for a containerized proxy setup, but does not
 by itself provide a runnable Docker deployment. For local development, run the
 backend and frontend separately.

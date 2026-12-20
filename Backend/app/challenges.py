@@ -74,10 +74,10 @@ class Logger:
     def log(self, message: str):
         print(f"[LOG] {message}")""",
         options       = (
-            {"id": "A", "label": "Factory Method — crea istanze diverse di logger"},
-            {"id": "B", "label": "Singleton — garantisce una sola istanza globale"},
-            {"id": "C", "label": "Prototype — clona un logger esistente"},
-            {"id": "D", "label": "Builder — costruisce il logger passo passo"},
+            {"id": "A", "label": "Factory Method"},
+            {"id": "B", "label": "Singleton"},
+            {"id": "C", "label": "Prototype"},
+            {"id": "D", "label": "Builder"},
         ),
         correct_option = "B",
         explanation    = (
@@ -115,10 +115,10 @@ class EmailFactory(NotificationFactory):
     def create_notification(self):
         return EmailNotification()""",
         options       = (
-            {"id": "A", "label": "Abstract Factory — crea famiglie di oggetti correlati"},
-            {"id": "B", "label": "Builder — costruisce oggetti complessi passo passo"},
-            {"id": "C", "label": "Factory Method — delega la creazione alle sottoclassi"},
-            {"id": "D", "label": "Prototype — clona oggetti esistenti"},
+            {"id": "A", "label": "Abstract Factory"},
+            {"id": "B", "label": "Builder"},
+            {"id": "C", "label": "Factory Method"},
+            {"id": "D", "label": "Prototype"},
         ),
         correct_option = "C",
         explanation    = (
@@ -162,10 +162,10 @@ class Sorter:
     def execute(self, data: list) -> list:
         return self._strategy.sort(data)""",
         options       = (
-            {"id": "A", "label": "Template Method — definisce lo scheletro in una superclasse"},
-            {"id": "B", "label": "Strategy — incapsula algoritmi intercambiabili"},
-            {"id": "C", "label": "Command — incapsula richieste come oggetti"},
-            {"id": "D", "label": "State — cambia comportamento al cambio di stato"},
+            {"id": "A", "label": "Template Method"},
+            {"id": "B", "label": "Strategy"},
+            {"id": "C", "label": "Command"},
+            {"id": "D", "label": "State"},
         ),
         correct_option = "B",
         explanation    = (
@@ -204,10 +204,10 @@ class OrderSubject:
         self._state = state
         self.notify()""",
         options       = (
-            {"id": "A", "label": "Mediator — un oggetto centrale coordina le comunicazioni"},
-            {"id": "B", "label": "Observer — soggetto notifica automaticamente i suoi osservatori"},
-            {"id": "C", "label": "Chain of Responsibility — passa la richiesta lungo una catena"},
-            {"id": "D", "label": "Facade — semplifica un'interfaccia complessa"},
+            {"id": "A", "label": "Mediator"},
+            {"id": "B", "label": "Observer"},
+            {"id": "C", "label": "Chain of Responsibility"},
+            {"id": "D", "label": "Facade"},
         ),
         correct_option = "B",
         explanation    = (
@@ -250,10 +250,10 @@ class MilkDecorator(Beverage):
 
 # Uso: coffee_with_milk = MilkDecorator(Coffee())""",
         options       = (
-            {"id": "A", "label": "Composite — tratta oggetti singoli e composizioni uniformemente"},
-            {"id": "B", "label": "Proxy — controlla l'accesso a un altro oggetto"},
-            {"id": "C", "label": "Decorator — aggiunge responsabilità dinamicamente"},
-            {"id": "D", "label": "Bridge — separa astrazione da implementazione"},
+            {"id": "A", "label": "Composite"},
+            {"id": "B", "label": "Proxy"},
+            {"id": "C", "label": "Decorator"},
+            {"id": "D", "label": "Bridge"},
         ),
         correct_option = "C",
         explanation    = (
@@ -289,10 +289,10 @@ class PaymentAdapter:
     def pay(self, total: float):
         self._legacy.process_payment(total, "EUR")""",
         options       = (
-            {"id": "A", "label": "Facade — fornisce un'interfaccia semplificata"},
-            {"id": "B", "label": "Adapter — converte l'interfaccia di una classe in un'altra"},
-            {"id": "C", "label": "Bridge — separa astrazione da implementazione"},
-            {"id": "D", "label": "Proxy — aggiunge controllo di accesso"},
+            {"id": "A", "label": "Facade"},
+            {"id": "B", "label": "Adapter"},
+            {"id": "C", "label": "Bridge"},
+            {"id": "D", "label": "Proxy"},
         ),
         correct_option = "B",
         explanation    = (
@@ -310,7 +310,7 @@ class PaymentAdapter:
         pattern_name  = "State",
         difficulty    = "hard",
         scenario_text = (
-            "Stai modellando un distributore automatico. Ha stati: IDLE, HAS_MONEY, DISPENSING. "
+            "Stai modellando un distributore automatico. "
             "Il comportamento dei metodi insert_coin() e press_button() cambia radicalmente "
             "in base allo stato corrente. Come eviti un if/elif gigantesco?"
         ),
@@ -333,10 +333,10 @@ class IdleState:
     def press_button(self):
         print("Inserisci prima una moneta")""",
         options       = (
-            {"id": "A", "label": "Strategy — algoritmi intercambiabili per lo stesso contesto"},
-            {"id": "B", "label": "State — il comportamento cambia al cambio di stato interno"},
-            {"id": "C", "label": "Command — incapsula azioni come oggetti"},
-            {"id": "D", "label": "Template Method — scheletro fisso con step variabili"},
+            {"id": "A", "label": "Strategy"},
+            {"id": "B", "label": "State"},
+            {"id": "C", "label": "Command"},
+            {"id": "D", "label": "Template Method"},
         ),
         correct_option = "B",
         explanation    = (
@@ -354,9 +354,8 @@ class IdleState:
         pattern_name  = "Command",
         difficulty    = "hard",
         scenario_text = (
-            "Stai costruendo un editor di testo con operazioni Undo/Redo. "
-            "Hai operazioni come TypeText, DeleteText, FormatBold. Come strutturi il codice "
-            "per supportare l'annullamento arbitrario di qualsiasi operazione?"
+            "Stai costruendo un editor di testo. Come puoi annullare operazioni "
+            "come inserire o eliminare una parte di testo?"
         ),
         code_snippet  = """\
 from abc import ABC, abstractmethod
@@ -381,10 +380,10 @@ class Editor:
     def undo(self):
         if self.history: self.history.pop().undo()""",
         options       = (
-            {"id": "A", "label": "Memento — salva e ripristina lo stato interno di un oggetto"},
-            {"id": "B", "label": "Command — incapsula richieste come oggetti con undo/redo"},
-            {"id": "C", "label": "Chain of Responsibility — catena di handler per una richiesta"},
-            {"id": "D", "label": "Iterator — accede sequenzialmente agli elementi di una collezione"},
+            {"id": "A", "label": "Memento"},
+            {"id": "B", "label": "Command"},
+            {"id": "C", "label": "Chain of Responsibility"},
+            {"id": "D", "label": "Iterator"},
         ),
         correct_option = "B",
         explanation    = (
