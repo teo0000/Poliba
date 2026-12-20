@@ -53,7 +53,7 @@ const translations: Record<Language, Record<string, string>> = {
     realTimeUpdates: 'Aggiornamenti in tempo reale',
     commandsQueries: 'Comandi separati dalle query',
     everyActionStored: 'Ogni azione viene registrata',
-    stepByStepDebrief: 'Debriefing passo per passo',
+    stepByStepDebrief: 'correzione',
     createMatchError: 'Errore durante la creazione della partita.',
     enterIdAndName: 'Inserisci il Match ID e il tuo nome.',
     joinMatchError: 'Impossibile entrare nella partita.',
