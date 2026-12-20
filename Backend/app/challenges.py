@@ -81,8 +81,9 @@ class Logger:
         ),
         correct_option = "B",
         explanation    = (
-            "La risposta è Singleton perché tutti i moduli devono usare lo stesso logger. "
-            "Così il programma ne crea uno solo e lo riutilizza."
+            "Il Singleton mantiene un'unica istanza condivisa e controlla la sua creazione. "
+            "In questo esempio, __new__ crea il logger solo al primo accesso e restituisce "
+            "la stessa istanza alle chiamate successive."
         ),
     ),
 
@@ -119,8 +120,9 @@ class EmailFactory(NotificationFactory):
         ),
         correct_option = "C",
         explanation    = (
-            "La risposta è Factory Method perché ogni tipo di notifica viene scelto "
-            "dalla sua classe dedicata. Il resto del programma non deve conoscere i dettagli."
+            "Il Factory Method dichiara un metodo di creazione nell'interfaccia della fabbrica "
+            "e ne affida l'implementazione alle sottoclassi. EmailFactory e SMSFactory possono "
+            "così creare notifiche diverse senza modificare il codice che le invia."
         ),
     ),
 
@@ -163,8 +165,9 @@ class Sorter:
         ),
         correct_option = "B",
         explanation    = (
-            "La risposta è Strategy perché permette di scegliere l'algoritmo di ordinamento "
-            "da usare senza cambiare il resto del programma."
+            "Strategy incapsula ogni algoritmo dietro la stessa interfaccia. Sorter delega "
+            "l'ordinamento alla strategia selezionata, che può essere sostituita a runtime "
+            "senza aggiungere condizioni al codice di Sorter."
         ),
     ),
 
@@ -202,8 +205,9 @@ class OrderSubject:
         ),
         correct_option = "B",
         explanation    = (
-            "La risposta è Observer perché, quando cambia lo stato dell'ordine, "
-            "tutti i moduli registrati ricevono una notifica senza essere chiamati uno per uno."
+            "Observer crea una relazione uno-a-molti: i moduli interessati si registrano "
+            "presso il soggetto e ricevono una notifica quando cambia stato. Il soggetto "
+            "dipende dall'interfaccia degli osservatori, non dalle loro classi concrete."
         ),
     ),
 
@@ -245,8 +249,9 @@ class MilkDecorator(Beverage):
         ),
         correct_option = "C",
         explanation    = (
-            "La risposta è Decorator perché permette di aggiungere ingredienti alla bevanda "
-            "senza modificare la ricetta di base o creare una classe per ogni combinazione."
+            "Decorator avvolge un oggetto e implementa la stessa interfaccia del componente. "
+            "Ogni involucro aggiunge una funzione, come costo o ingrediente, e può essere "
+            "composto con altri senza creare una sottoclasse per ogni combinazione."
         ),
     ),
 
@@ -281,8 +286,9 @@ class PaymentAdapter:
         ),
         correct_option = "B",
         explanation    = (
-            "La risposta è Adapter perché traduce la chiamata del tuo sistema nel formato "
-            "richiesto dalla libreria di pagamento, senza modificarla."
+            "Adapter implementa l'interfaccia richiesta dal sistema e traduce le chiamate "
+            "nel formato atteso dalla libreria esistente. In questo caso, pay(total) viene "
+            "convertito in process_payment(amount, currency) senza modificare la libreria."
         ),
     ),
 
@@ -322,8 +328,9 @@ class IdleState:
         ),
         correct_option = "B",
         explanation    = (
-            "La risposta è State perché le azioni del distributore cambiano in base alla "
-            "situazione corrente, per esempio prima o dopo aver inserito una moneta."
+            "State rappresenta ogni condizione con un oggetto che implementa le azioni possibili. "
+            "La macchina delega l'azione allo stato corrente; le transizioni sostituiscono "
+            "l'oggetto stato, evitando condizioni ripetute nei metodi della macchina."
         ),
     ),
 
@@ -366,8 +373,9 @@ class Editor:
         ),
         correct_option = "B",
         explanation    = (
-            "La risposta è Command perché ogni modifica viene registrata come un'azione. "
-            "Così l'editor può annullare l'ultima azione e ripristinare il testo."
+            "Command rappresenta ogni operazione con un oggetto che contiene i dati necessari "
+            "e i metodi execute() e undo(). L'editor conserva la cronologia dei comandi e "
+            "richiama undo() sull'ultimo per annullare la modifica."
         ),
     ),
 ]

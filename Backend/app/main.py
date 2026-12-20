@@ -1,18 +1,18 @@
 """
-main.py — Punto di Ingresso dell'API FastAPI (CQRS Orchestrator)
+main.py — Punto di Ingresso dell'API FastAPI 
 =================================================================
 
 CONCETTI ARCHITETTURALI COPERTI IN QUESTO FILE:
   1. CQRS — SEPARAZIONE COMANDI / QUERY:
-       POST /matches/{id}/commands → Command Side (scrittura + eventi)
-       GET  /matches/{id}/...      → Query Side  (lettura proiezioni)
+       POST /matches/{id}/commands 
+       GET  /matches/{id}/...      
 
   2. EVENT SOURCING nel Command Handler:
-       Leggi stato corrente (dagli eventi) →
-       Valida il comando sul dominio →
-       Genera l'evento →
-       Salva nell'Event Store (append-only) →
-       Applica l'evento allo stato →
+       Leggi stato corrente (dagli eventi) 
+       Valida il comando sul dominio 
+       Genera l'evento 
+       Salva nell'Event Store (append-only) 
+       Applica l'evento allo stato 
        Broadcast WebSocket
 
   3. REAL-TIME con WebSocket:
@@ -124,10 +124,10 @@ app = FastAPI(
 )
 
 # CORS: necessario perché il frontend (porta 3000) chiama il backend (porta 8000)
-# In produzione limitare origins a domini specifici
+# In produzione limitare origins a domini specifici questo è solo per sviluppo locale
 app.add_middleware(
     CORSMiddleware,
-    allow_origins  = ["*"],   # In prod: ["http://localhost:3000"]
+    allow_origins  = ["*"],   
     allow_methods  = ["*"],
     allow_headers  = ["*"],
 )
@@ -681,7 +681,7 @@ async def send_command(match_id: str, cmd: CommandRequest):
             state = apply_event(state, last_event)
             events_emitted += 1
 
-    # ── Passo 4: Costruisci la vista e fai broadcast WebSocket ───────────────
+    # ── Passo 4: Costruisce la vista aggiornata e fa broadcast ───────────────
     view = build_match_view(state)
 
     # Aggiunge l'info sulla sfida corrente (senza risposta) nella vista
@@ -743,7 +743,7 @@ def get_replay_step(match_id: str, step: int):
     state_at_step       = rebuild_state_at_step(events, step)
     current_event       = events[step - 1]  # evento a questo step (0-indexed)
 
-    # Recupera le info sulla sfida (con spiegazione — siamo nel debriefing!)
+    # Recupera le info sulla sfida 
     challenge_info = None
     if state_at_step.current_challenge_id:
         ch = get_challenge(state_at_step.current_challenge_id)
@@ -782,7 +782,7 @@ def get_full_replay(match_id: str):
             {
                 "step":        ev.sequence_number,
                 "event_type":  ev.event_type,
-                "occurred_at": None,  # non esposto direttamente per semplicità
+                "occurred_at": None,  
                 "summary":     _summarize_event(ev.event_type, ev.payload),
             }
             for ev in events
@@ -816,13 +816,13 @@ def _summarize_event(event_type: str, payload: dict) -> str:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# ENDPOINT: Catalogo Sfide (CQRS Query Side — dati statici)
+# ENDPOINT: Catalogo Sfide 
 # ─────────────────────────────────────────────────────────────────────────────
 
 @app.get("/challenges", tags=["Challenges"])
 def list_challenges():
     """
-    Restituisce tutte le sfide del catalogo (senza le risposte corrette).
+    Restituisce tutte le sfide del catalogo .
     Usato dalla pagina admin/preview del catalogo.
     """
     return [challenge_to_dict(c, hide_answer=True) for c in get_all_challenges()]
@@ -879,7 +879,7 @@ async def websocket_endpoint(websocket: WebSocket, match_id: str):
         })
 
         # Mantiene la connessione aperta
-        # Il client può inviare ping per mantenere vivo il WS (non obbligatorio)
+        # Il client può inviare ping per mantenere vivo il WS 
         while True:
             try:
                 # Aspetta messaggi dal client (es. ping di keepalive)
@@ -887,7 +887,7 @@ async def websocket_endpoint(websocket: WebSocket, match_id: str):
                 if data == "ping":
                     await websocket.send_text("pong")
             except asyncio.TimeoutError:
-                # Nessun messaggio in 60s → invia heartbeat per verificare che sia vivo
+               
                 await websocket.send_json({"type": "HEARTBEAT"})
 
     except WebSocketDisconnect:

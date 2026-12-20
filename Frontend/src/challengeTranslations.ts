@@ -14,7 +14,7 @@ export const englishChallenges: Record<number, EnglishChallenge> = {
       C: 'Prototype',
       D: 'Builder',
     },
-    explanation: 'Singleton is correct because every module needs to use the same logger. The program creates it once and reuses it.',
+    explanation: 'Singleton keeps one shared instance and controls its creation. Here, __new__ creates the logger on the first access and returns that same instance on subsequent calls.',
     code: `class Logger:
     _instance = None
 
@@ -34,7 +34,7 @@ export const englishChallenges: Record<number, EnglishChallenge> = {
       C: 'Factory Method',
       D: 'Prototype',
     },
-    explanation: 'Factory Method is correct because each notification type is chosen by its own class. The rest of the program does not need to know the details.',
+    explanation: 'Factory Method declares a creation method in the factory interface and lets subclasses implement it. EmailFactory and SMSFactory can create different notifications without changing the code that sends them.',
     code: `from abc import ABC, abstractmethod
 
 class NotificationFactory(ABC):
@@ -58,7 +58,7 @@ class EmailFactory(NotificationFactory):
       C: 'Command',
       D: 'State',
     },
-    explanation: 'Strategy is correct because it lets you choose which sorting method to use without changing the rest of the program.',
+    explanation: 'Strategy encapsulates each algorithm behind the same interface. Sorter delegates sorting to the selected strategy, which can be replaced at runtime without adding conditions to Sorter.',
     code: `from abc import ABC, abstractmethod
 
 class SortStrategy(ABC):
@@ -88,7 +88,7 @@ class Sorter:
       C: 'Chain of Responsibility',
       D: 'Facade',
     },
-    explanation: 'Observer is correct because when the order changes, all registered modules are notified without calling them one by one.',
+    explanation: 'Observer creates a one-to-many relationship: interested modules subscribe to a subject and receive a notification when its state changes. The subject depends on the observers’ interface, not their concrete classes.',
     code: `class OrderSubject:
     def __init__(self):
         self._observers = []
@@ -113,7 +113,7 @@ class Sorter:
       C: 'Decorator',
       D: 'Bridge',
     },
-    explanation: 'Decorator is correct because you can add ingredients to a drink without changing the basic recipe or creating a class for every combination.',
+    explanation: 'Decorator wraps an object and implements the same interface as the component. Each wrapper adds a feature, such as a cost or ingredient, and can be combined with others without creating a subclass for every combination.',
     code: `from abc import ABC, abstractmethod
 
 class Beverage(ABC):
@@ -142,7 +142,7 @@ class MilkDecorator(Beverage):
       C: 'Bridge',
       D: 'Proxy',
     },
-    explanation: 'Adapter is correct because it converts your system’s request into the format the payment library expects, without changing the library.',
+    explanation: 'Adapter implements the interface the system expects and translates calls into the format required by an existing library. Here, pay(total) becomes process_payment(amount, currency) without changing the library.',
     code: `class LegacyPaymentGateway:
     """A legacy interface that cannot be changed."""
     def process_payment(self, amount: float, currency: str):
@@ -164,7 +164,7 @@ class PaymentAdapter:
       C: 'Command',
       D: 'Template Method',
     },
-    explanation: 'State is correct because the vending machine behaves differently depending on its situation, such as before or after a coin is inserted.',
+    explanation: 'State represents each condition with an object that implements the available actions. The machine delegates an action to its current state; transitions replace that state object, avoiding repeated conditions in the machine’s methods.',
     code: `class VendingMachine:
     def __init__(self):
         self.state = IdleState(self)
@@ -191,7 +191,7 @@ class IdleState:
       C: 'Chain of Responsibility',
       D: 'Iterator',
     },
-    explanation: 'Command is correct because each change is saved as an action. The editor can then undo the latest action and restore the text.',
+    explanation: 'Command represents each operation with an object containing the required data and execute() and undo() methods. The editor keeps a command history and calls undo() on the latest command to reverse the change.',
     code: `from abc import ABC, abstractmethod
 
 class Command(ABC):

@@ -1,5 +1,5 @@
 """
-projections.py — Lato Lettura (Read Side) del CQRS
+projections.py 
 ====================================================
 
 CONCETTI ARCHITETTURALI COPERTI IN QUESTO FILE:
@@ -101,7 +101,7 @@ def build_match_view(state: MatchState) -> Dict:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# VISTA REPLAY — usata per il Debriefing step-by-step
+# VISTA REPLAY 
 # ─────────────────────────────────────────────────────────────────────────────
 
 def build_replay_step_view(
