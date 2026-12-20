@@ -91,14 +91,14 @@ export default function DebriefingPage() {
   }, [step, timeline, loadStep]);
 
   const totalSteps = timeline?.total_steps ?? 0;
-  const rankEmojis = ['🥇', '🥈', '🥉', '4️⃣'];
+  const rankLabels = ['1', '2', '3', '4'];
 
   // ── Icone per tipo di evento ──────────────────────────────
   function eventIcon(eventType: string): string {
     const icons: Record<string, string> = {
-      MatchCreated:    '🎮', PlayerJoined: '👤', MatchStarted: '🚀',
-      RoundStarted:   '⏱️', AnswerSubmitted: '📝', AnswerEvaluated: '🏆',
-      RoundEnded:     '⏰', MatchFinished: '🏁',
+      MatchCreated: '●', PlayerJoined: '●', MatchStarted: '●',
+      RoundStarted: '●', AnswerSubmitted: '●', AnswerEvaluated: '●',
+      RoundEnded: '●', MatchFinished: '●',
     };
     return icons[eventType] ?? '●';
   }
@@ -119,7 +119,7 @@ export default function DebriefingPage() {
       <header className="app-header">
         <div className="container">
           <Link to="/" className="app-logo" style={{ textDecoration: 'none' }}>
-            🎮 Pattern <span>Arena</span>
+            Pattern <span>Arena</span>
           </Link>
           <span className="badge badge-finished">{t('debriefing')}</span>
           {currentStep && (
@@ -268,7 +268,7 @@ export default function DebriefingPage() {
                       <ul className="leaderboard-list">
                         {currentStep.leaderboard.map((team, i) => (
                           <li key={team.team_id} className={`leaderboard-item rank-${i + 1}`}>
-                            <span className="rank-badge">{rankEmojis[i] ?? `${i + 1}.`}</span>
+                            <span className="rank-badge">{rankLabels[i] ?? `${i + 1}.`}</span>
                             <div style={{ flex: 1 }}>
                               <div className="team-name">{team.team_name}</div>
                               <div className="team-correct text-muted">{team.correct_answers} {t('correctAnswers')}</div>
@@ -299,7 +299,7 @@ export default function DebriefingPage() {
                     <DebriefingChallengePanel challenge={currentStep.challenge} />
                   ) : (
                     <div className="card text-center" style={{ padding: '3rem 1rem' }}>
-                      <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>📖</div>
+                      <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }} aria-hidden="true"></div>
                       <p className="text-muted">
                         {currentStep.status === 'WAITING'
                           ? t('matchNotStartedAtStep')
@@ -325,7 +325,7 @@ export default function DebriefingPage() {
                       s.summary,
                       language,
                       'summary',
-                    )).includes('✅') ? 'answer-ok' : 'answer-err';
+                    )).includes('corretta') ? 'answer-ok' : 'answer-err';
                   }
                   const summary = localizeEventText(s.event_type, {}, s.summary, language, 'summary');
                   return (
@@ -367,7 +367,7 @@ function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<Replay
       {/* Header */}
       <div className="card">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-          <span style={{ fontSize: '1.6rem' }}>🧩</span>
+          <span style={{ fontSize: '1.6rem' }} aria-hidden="true"></span>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <strong style={{ fontSize: '1.2rem' }}>{challenge.pattern_name}</strong>
@@ -405,7 +405,7 @@ function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<Replay
                 style={{ cursor: 'default' }}
               >
                 <span className="option-id" style={{ color: isCorrect ? 'var(--success)' : undefined }}>
-                  {isCorrect ? '✅' : opt.id}
+                  {isCorrect ? 'OK' : opt.id}
                 </span>
                 <span>{localized.options.find(item => item.id === opt.id)?.label ?? opt.label}</span>
               </div>
@@ -436,7 +436,7 @@ function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<Replay
           border: '1px solid rgba(63,185,80,0.3)',
           borderRadius: 'var(--radius)',
         }}>
-          <span style={{ fontSize: '1.2rem' }}>✅</span>
+          <span style={{ fontSize: '1.2rem' }}>OK</span>
           <span>
             {t('correctAnswer')} <strong style={{ color: 'var(--success)' }}>{t('option', { option: challenge.correct_option })}</strong>
           </span>

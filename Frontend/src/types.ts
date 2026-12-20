@@ -53,6 +53,8 @@ export interface MatchView {
   round_completed:      boolean;
   total_rounds:         number;
   round_duration_secs:  number;
+  points_base:          number;
+  speed_bonus:          number;
   current_challenge_id: number | null;
   leaderboard:          TeamInfo[];
   teams_answered:       string[];     // team_id delle squadre che hanno già risposto

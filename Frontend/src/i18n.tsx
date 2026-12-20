@@ -21,12 +21,15 @@ const translations: Record<Language, Record<string, string>> = {
     shareCode: 'Condividi questo codice con i tuoi compagni:',
     clickToCopy: 'Clicca per copiare',
     copyAndHost: 'Poi entra nella partita qui sotto come host.',
-    createMatchTab: '➕ Crea Partita',
+    createMatchTab: 'Crea Partita',
     joinMatchTab: ' Entra in Partita',
     createConfig: ' Configurazione Partita',
     matchTitle: 'Titolo della partita',
     titlePlaceholder: 'es.  Pattern Strutturali',
     roundsCount: 'Numero di round',
+    roundsUnit: 'round',
+    pointsBase: 'Punti risposta corretta',
+    speedBonusPoints: 'Bonus risposta veloce',
     durationPerRound: 'Timer per round',
     quickDemo: '',
     speedBonus: '+{seconds}s = bonus velocità',
@@ -135,12 +138,15 @@ const translations: Record<Language, Record<string, string>> = {
     shareCode: 'Share this code with your classmates:',
     clickToCopy: 'Click to copy',
     copyAndHost: 'Then join the match below as the host.',
-    createMatchTab: '➕ Create Match',
+    createMatchTab: 'Create Match',
     joinMatchTab: ' Join Match',
     createConfig: ' Match Setup',
     matchTitle: 'Match title',
     titlePlaceholder: 'e.g. Lesson 7 — Structural Patterns',
     roundsCount: 'Number of rounds',
+    roundsUnit: 'rounds',
+    pointsBase: 'Correct answer points',
+    speedBonusPoints: 'Speed bonus points',
     durationPerRound: 'Timer per round',
     quickDemo: '',
     speedBonus: '+{seconds}s = speed bonus',
@@ -302,15 +308,15 @@ export function localizeChallenge(challenge: Challenge, language: Language): Cha
 export function localizeHistory(entry: string, language: Language): string {
   if (language === 'it') return entry;
   const patterns: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
-    [/^🎮 Partita creata: '(.+)' \((\d+) round, (\d+)s\/round\)$/, m => `🎮 Match created: '${m[1]}' (${m[2]} rounds, ${m[3]}s/round)`],
-    [/^👤 (.+) → squadra '(.+)'$/, m => `👤 ${m[1]} joined team '${m[2]}'`],
+    [/^Partita creata: '(.+)' \((\d+) round, (\d+)s\/round\)$/, m => `Match created: '${m[1]}' (${m[2]} rounds, ${m[3]}s/round)`],
+    [/^(.+) → squadra '(.+)'$/, m => `${m[1]} joined team '${m[2]}'`],
     [/^Partita avviata! Che il gioco abbia inizio\.$/, () => 'Match started! Let the game begin.'],
-    [/^⏱️\s*Round (\d+)\/(\d+) iniziato \(sfida #(\d+)\)$/, m => `⏱️ Round ${m[1]}/${m[2]} started (challenge #${m[3]})`],
-    [/^📝 Squadra '(.+)' ha risposto al round (\d+)$/, m => `📝 Team '${m[1]}' answered round ${m[2]}`],
-    [/^🏆 Squadra '(.+)' — risposta corretta \(([+-]?\d+) pt, totale: (\d+)\)$/, m => `🏆 Team '${m[1]}' — correct answer (${m[2]} pts, total: ${m[3]})`],
-    [/^🏆 Squadra '(.+)' — risposta errata \(([+-]?\d+) pt, totale: (\d+)\)$/, m => `🏆 Team '${m[1]}' — incorrect answer (${m[2]} pts, total: ${m[3]})`],
-    [/^⏰ Round (\d+) terminato\. Risposta corretta: '(.+)'$/, m => `⏰ Round ${m[1]} ended. Correct answer: '${m[2]}'`],
-    [/^🏁 Partita conclusa! Vincitore: '(.+)'\.$/, m => `🏁 Match finished! Winner: '${m[1]}'.`],
+    [/^Round (\d+)\/(\d+) iniziato \(sfida #(\d+)\)$/, m => `Round ${m[1]}/${m[2]} started (challenge #${m[3]})`],
+    [/^Squadra '(.+)' ha risposto al round (\d+)$/, m => `Team '${m[1]}' answered round ${m[2]}`],
+    [/^Squadra '(.+)' — risposta corretta \(([+-]?\d+) pt, totale: (\d+)\)$/, m => `Team '${m[1]}' — correct answer (${m[2]} pts, total: ${m[3]})`],
+    [/^Squadra '(.+)' — risposta errata \(([+-]?\d+) pt, totale: (\d+)\)$/, m => `Team '${m[1]}' — incorrect answer (${m[2]} pts, total: ${m[3]})`],
+    [/^Round (\d+) terminato\. Risposta corretta: '(.+)'$/, m => `Round ${m[1]} ended. Correct answer: '${m[2]}'`],
+    [/^Partita conclusa! Vincitore: '(.+)'\.$/, m => `Match finished! Winner: '${m[1]}'.`],
   ];
   for (const [pattern, format] of patterns) {
     const match = entry.match(pattern);
@@ -340,10 +346,10 @@ export function localizeEventText(
         [/^▶ Partita avviata$/, () => '▶ Match started'],
         [/^Round (\d+) iniziato$/, m => `Round ${m[1]} started`],
         [/^Squadra '(.+)' ha risposto$/, m => `Team '${m[1]}' answered`],
-        [/^✅ '(.+)' \(([+-]?\d+) pt\)$/, m => `✅ '${m[1]}' (${m[2]} pts)`],
-        [/^❌ '(.+)' \(([+-]?\d+) pt\)$/, m => `❌ '${m[1]}' (${m[2]} pts)`],
+        [/^Corretto '(.+)' \(([+-]?\d+) pt\)$/, m => `Correct '${m[1]}' (${m[2]} pts)`],
+        [/^Errato '(.+)' \(([+-]?\d+) pt\)$/, m => `Incorrect '${m[1]}' (${m[2]} pts)`],
         [/^Round (\d+) concluso$/, m => `Round ${m[1]} ended`],
-        [/^🏁 Vince '(.+)'$/, m => `🏁 '${m[1]}' wins`],
+        [/^Vince '(.+)'$/, m => `'${m[1]}' wins`],
       ];
       for (const [pattern, format] of summaryPatterns) {
         const match = original.match(pattern);
@@ -353,12 +359,12 @@ export function localizeEventText(
     switch (eventType) {
       case 'MatchCreated': return `Match created: '${String(payload.title ?? '')}'`;
       case 'PlayerJoined': return `${String(payload.player_name ?? '?')} → ${String(payload.team_name ?? '?')}`;
-      case 'MatchStarted': return '▶ Match started';
+      case 'MatchStarted': return 'Match started';
       case 'RoundStarted': return `Round ${round} started`;
       case 'AnswerSubmitted': return `Team '${team}' answered`;
-      case 'AnswerEvaluated': return `${payload.is_correct ? '✅' : '❌'} '${team}' (${points >= 0 ? '+' : ''}${points} pts)`;
+      case 'AnswerEvaluated': return `${payload.is_correct ? 'Correct' : 'Incorrect'} '${team}' (${points >= 0 ? '+' : ''}${points} pts)`;
       case 'RoundEnded': return `Round ${round} ended`;
-      case 'MatchFinished': return `🏁 '${String(payload.winner_team_name ?? 'N/A')}' wins`;
+      case 'MatchFinished': return `'${String(payload.winner_team_name ?? 'N/A')}' wins`;
       default: return original;
     }
   }
@@ -369,9 +375,9 @@ export function localizeEventText(
     case 'MatchStarted': return 'The match has started!';
     case 'RoundStarted': return `Round ${round} begins — challenge #${challenge}`;
     case 'AnswerSubmitted': return `Team '${team}' submitted an answer`;
-    case 'AnswerEvaluated': return `Answer ${payload.is_correct ? '✅ correct' : '❌ incorrect'} for team '${team}' (${points >= 0 ? '+' : ''}${points} points)`;
+    case 'AnswerEvaluated': return `Answer ${payload.is_correct ? 'correct' : 'incorrect'} for team '${team}' (${points >= 0 ? '+' : ''}${points} points)`;
     case 'RoundEnded': return `Round ${round} ended. Correct answer: '${String(payload.correct_option ?? '?')}'`;
-    case 'MatchFinished': return `🏁 Match finished! Winner: '${String(payload.winner_team_name ?? 'N/A')}'`;
+    case 'MatchFinished': return `Match finished! Winner: '${String(payload.winner_team_name ?? 'N/A')}'`;
     default: return original;
   }
 }

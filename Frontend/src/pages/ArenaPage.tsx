@@ -128,7 +128,7 @@ export default function ArenaPage() {
   const duration   = view?.round_duration_secs ?? 30;
   const pct        = duration > 0 ? (timeLeft / duration) * 100 : 0;
   const timerColor = pct > 50 ? 'var(--success)' : pct > 25 ? 'var(--warning)' : 'var(--error)';
-  const rankEmojis = ['🥇', '🥈', '🥉', '4️⃣'];
+  const rankLabels = ['1', '2', '3', '4'];
 
   if (!session) return null;
 
@@ -141,7 +141,7 @@ export default function ArenaPage() {
       <header className="app-header">
         <div className="container" style={{ gap: '0.75rem', flexWrap: 'wrap' }}>
           <Link to="/" className="app-logo" style={{ textDecoration: 'none' }}>
-            🎮 Pattern <span>Arena</span>
+            Pattern <span>Arena</span>
           </Link>
 
           {/* Badge stato partita */}
@@ -175,7 +175,7 @@ export default function ArenaPage() {
 
           {/* Info giocatore */}
           <span style={{ fontSize: '0.85rem' }}>
-            👤 <strong>{session.playerName}</strong>
+            <strong>{session.playerName}</strong>
             <span style={{ color: 'var(--text-muted)' }}> · {session.teamName}</span>
             {session.isHost && <span className="badge badge-running" style={{ marginLeft: '0.4rem' }}>{t('host')}</span>}
           </span>
@@ -224,7 +224,7 @@ export default function ArenaPage() {
                     <div className="timer-bar" style={{ width: `${pct}%`, background: timerColor }} />
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                    <span>{t('correctInFirstHalf', { points: view.current_challenge?.speed_bonus ?? 50 })}</span>
+                    <span>{t('correctInFirstHalf', { points: view.speed_bonus })}</span>
                     <span>{t('teamsAnswered', { answered: view.teams_answered.length, total: view.leaderboard.length })}</span>
                   </div>
                 </div>
@@ -233,6 +233,8 @@ export default function ArenaPage() {
                 {view.current_challenge ? (
                   <ChallengePanel
                     challenge={view.current_challenge}
+                    pointsBase={view.points_base}
+                    speedBonus={view.speed_bonus}
                     selectedOption={selectedOption}
                     submitted={submitted}
                     onSelect={setSelectedOption}
@@ -272,7 +274,7 @@ export default function ArenaPage() {
                   leaderboard={view.leaderboard}
                   myTeamId={session.teamId}
                   teamsAnswered={view.teams_answered}
-                  rankEmojis={rankEmojis}
+                  rankLabels={rankLabels}
                 />
                 <HistoryCard log={view.history_log} />
               </aside>
@@ -281,7 +283,7 @@ export default function ArenaPage() {
 
           {/* ═══ STATO: FINISHED ══════════════════════════ */}
           {view?.status === 'FINISHED' && (
-            <FinishedPanel view={view} matchId={matchId!} rankEmojis={rankEmojis} />
+            <FinishedPanel view={view} matchId={matchId!} rankLabels={rankLabels} />
           )}
         </div>
       </main>
@@ -322,7 +324,7 @@ function WaitingPanel({ view, matchId, session, cmdLoading, onStartMatch }: {
           <ul className="leaderboard-list">
             {view.leaderboard.map((t, i) => (
               <li key={t.team_id} className={`leaderboard-item rank-${i + 1}`}>
-                <span className="rank-badge">👥</span>
+                <span className="rank-badge">{i + 1}</span>
                 <span className="team-name">{t.team_name}</span>
               </li>
             ))}
@@ -345,8 +347,10 @@ function WaitingPanel({ view, matchId, session, cmdLoading, onStartMatch }: {
   );
 }
 
-function ChallengePanel({ challenge, selectedOption, submitted, onSelect }: {
+function ChallengePanel({ challenge, pointsBase, speedBonus, selectedOption, submitted, onSelect }: {
   challenge: Challenge;
+  pointsBase: number;
+  speedBonus: number;
   selectedOption: string | null;
   submitted: boolean;
   onSelect: (id: string) => void;
@@ -359,7 +363,7 @@ function ChallengePanel({ challenge, selectedOption, submitted, onSelect }: {
     <div className="card fade-in">
       {/* Header sfida */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
-        <span style={{ fontSize: '1.4rem' }}>🧩</span>
+        <span style={{ fontSize: '1.4rem' }} aria-hidden="true"></span>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <strong style={{ fontSize: '1.1rem' }}>{challenge.pattern_name}</strong>
@@ -371,7 +375,7 @@ function ChallengePanel({ challenge, selectedOption, submitted, onSelect }: {
             </span>
           </div>
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            {t('basePoints', { points: challenge.points_base, bonus: challenge.speed_bonus })}
+            {t('basePoints', { points: pointsBase, bonus: speedBonus })}
           </div>
         </div>
       </div>
@@ -434,11 +438,11 @@ function HostControls({ view, cmdLoading, onStartRound }: {
   );
 }
 
-function LeaderboardCard({ leaderboard, myTeamId, teamsAnswered, rankEmojis }: {
+function LeaderboardCard({ leaderboard, myTeamId, teamsAnswered, rankLabels }: {
   leaderboard: NonNullable<ReturnType<typeof useMatchWebSocket>['view']>['leaderboard'];
   myTeamId: string;
   teamsAnswered: string[];
-  rankEmojis: string[];
+  rankLabels: string[];
 }) {
   const { t } = useLanguage();
   return (
@@ -448,7 +452,7 @@ function LeaderboardCard({ leaderboard, myTeamId, teamsAnswered, rankEmojis }: {
         {leaderboard.map((team, i) => (
           <li key={team.team_id} className={`leaderboard-item rank-${i + 1}`}
               style={team.team_id === myTeamId ? { borderColor: 'var(--accent)' } : undefined}>
-            <span className="rank-badge">{rankEmojis[i] ?? `${i + 1}.`}</span>
+            <span className="rank-badge">{rankLabels[i] ?? `${i + 1}.`}</span>
             <div style={{ flex: 1 }}>
               <div className="team-name">
                 {team.team_name}
@@ -484,17 +488,17 @@ function HistoryCard({ log }: { log: string[] }) {
   );
 }
 
-function FinishedPanel({ view, matchId, rankEmojis }: {
+function FinishedPanel({ view, matchId, rankLabels }: {
   view: NonNullable<ReturnType<typeof useMatchWebSocket>['view']>;
   matchId: string;
-  rankEmojis: string[];
+  rankLabels: string[];
 }) {
   const { t } = useLanguage();
   const winner = view.leaderboard[0];
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div className="card text-center fade-in">
-        <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>🏁</div>
+        <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }} aria-hidden="true"></div>
         <h2>{t('matchFinished')}</h2>
         {winner && (
           <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(241,224,90,0.1)', borderRadius: 'var(--radius)', border: '1px solid rgba(241,224,90,0.3)' }}>
@@ -511,7 +515,7 @@ function FinishedPanel({ view, matchId, rankEmojis }: {
         <ul className="leaderboard-list">
           {view.leaderboard.map((team, i) => (
             <li key={team.team_id} className={`leaderboard-item rank-${i + 1}`}>
-              <span className="rank-badge">{rankEmojis[i] ?? `${i + 1}.`}</span>
+              <span className="rank-badge">{rankLabels[i] ?? `${i + 1}.`}</span>
               <span className="team-name">{team.team_name}</span>
               <div style={{ textAlign: 'right' }}>
                 <div className="team-score">{team.score} pt</div>

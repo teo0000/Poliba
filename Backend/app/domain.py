@@ -81,6 +81,8 @@ class MatchState:
     round_completed:     bool             = False
     total_rounds:        int              = 0
     round_duration_secs: int              = 30          # durata timer di ogni round
+    points_base:         int              = 100
+    speed_bonus:         int              = 50
     teams:               Dict[str, TeamScore] = field(default_factory=dict)
     # challenge_id del round corrente (puntatore al catalogo sfide)
     current_challenge_id: Optional[int]  = None
@@ -122,6 +124,8 @@ def apply_event(state: Optional[MatchState], event: DomainEvent) -> MatchState:
         state.title               = data.get("title", "Pattern Arena")
         state.total_rounds        = int(data.get("total_rounds", 5))
         state.round_duration_secs = int(data.get("round_duration_secs", 30))
+        state.points_base         = int(data.get("points_base", 100))
+        state.speed_bonus         = int(data.get("speed_bonus", 50))
         state.status              = "WAITING"
         state.history_log.append(f" Partita creata: '{state.title}' "
                                   f"({state.total_rounds} round, {state.round_duration_secs}s/round)")

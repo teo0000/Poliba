@@ -18,10 +18,10 @@ import { localizeApiError, useLanguage } from '../i18n';
 
 // Squadre predefinite per semplificare il join
 const PRESET_TEAMS = [
-  { id: 'alfa',  name: 'Team Alfa  🔵' },
-  { id: 'beta',  name: 'Team Beta  🟡' },
-  { id: 'gamma', name: 'Team Gamma 🟢' },
-  { id: 'delta', name: 'Team Delta 🔴' },
+  { id: 'alfa',  name: 'Team Alfa' },
+  { id: 'beta',  name: 'Team Beta' },
+  { id: 'gamma', name: 'Team Gamma' },
+  { id: 'delta', name: 'Team Delta' },
 ];
 
 export default function LobbyPage() {
@@ -34,6 +34,8 @@ export default function LobbyPage() {
   // ── Form "Crea Partita" ───────────────────────────────────
   const [title,         setTitle]         = useState('');
   const [totalRounds,   setTotalRounds]   = useState(5);
+  const [pointsBase,    setPointsBase]    = useState(100);
+  const [speedBonus,    setSpeedBonus]    = useState(50);
   const [createdId,     setCreatedId]     = useState<string | null>(null);
 
   // ── Form "Entra in Partita" ───────────────────────────────
@@ -50,7 +52,7 @@ export default function LobbyPage() {
     e.preventDefault();
     setLoading(true); setError(null);
     try {
-      const result = await createMatch(title.trim() || 'Pattern Arena', totalRounds, 30);
+      const result = await createMatch(title.trim() || 'Pattern Arena', totalRounds, 30, pointsBase, speedBonus);
       setCreatedId(result.match_id);
       setJoinMatchId(result.match_id);  // pre-compila il campo join
       setActiveTab('join');             // passa alla tab join
@@ -72,14 +74,14 @@ export default function LobbyPage() {
     const mid  = joinMatchId.trim().toLowerCase();
     const team = PRESET_TEAMS.find(t => t.id === selectedTeam) ?? PRESET_TEAMS[0];
     try {
-      await joinTeam(mid, playerName.trim(), team.id, team.name.replace(/\s+[^\s]+$/, '').trim());
+      await joinTeam(mid, playerName.trim(), team.id, team.name);
       // Salva la sessione del giocatore
       const session: PlayerSession = {
         matchId:    mid,
         playerId:   crypto.randomUUID(),
         playerName: playerName.trim(),
         teamId:     team.id,
-        teamName:   team.name.replace(/\s+[^\s]+$/, '').trim(),
+        teamName:   team.name,
         isHost:     createdId === mid,
       };
       sessionStorage.setItem('playerSession', JSON.stringify(session));
@@ -126,7 +128,7 @@ export default function LobbyPage() {
           {/* Messaggio partita creata */}
           {createdId && (
             <div className="card mb-2 fade-in" style={{ borderColor: 'var(--success)', background: 'rgba(63,185,80,0.07)' }}>
-              <p className="card-title text-success"> {t('createdSuccess')}</p>
+              <p className="card-title text-success">{t('createdSuccess')}</p>
               <p className="mb-1" style={{ color: 'var(--text-primary)' }}>
                 {t('shareCode')}
               </p>
@@ -189,15 +191,34 @@ export default function LobbyPage() {
                       min={1} max={8} value={totalRounds}
                       onChange={e => setTotalRounds(Number(e.target.value))}
                     />
-                    <small className="text-muted">{t('quickDemo')}</small>
+                      <strong className="text-accent">{totalRounds} {t('roundsUnit')}</strong>
                   </div>
+                    <div className="form-group">
+                      <label htmlFor="points-base">{t('pointsBase')}</label>
+                      <input
+                        id="points-base" type="number" min={0} max={1000} step={10}
+                        value={pointsBase}
+                        onChange={e => setPointsBase(Math.max(0, Math.min(1000, Number(e.target.value))))}
+                        required
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label htmlFor="speed-bonus">{t('speedBonusPoints')}</label>
+                      <input
+                        id="speed-bonus" type="number" min={0} max={500} step={10}
+                        value={speedBonus}
+                        onChange={e => setSpeedBonus(Math.max(0, Math.min(500, Number(e.target.value))))}
+                        required
+                      />
+                    </div>
                 </div>
 
                 {/* Riepilogo */}
                 <div className="card mt-2" style={{ background: 'var(--bg-secondary)', padding: '0.75rem 1rem' }}>
                   <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
                     {[
-                      { label: t('correctPoints'), value: t('pointsSummary') },
+                      { label: t('correctPoints'), value: `${pointsBase} pt` },
+                      { label: t('speedBonus'), value: `+${speedBonus} pt` },
                       { label: t('availablePatterns'), value: t('availableCount') },
                     ].map(item => (
                       <div key={item.label}>

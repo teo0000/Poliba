@@ -222,6 +222,8 @@ class CreateMatchRequest(BaseModel):
     title:               str = Field(default="Pattern Arena", min_length=1, max_length=100)
     total_rounds:        int = Field(default=5, ge=1, le=8)
     round_duration_secs: int = Field(default=30, ge=10, le=120)
+    points_base:         int = Field(default=100, ge=0, le=1000)
+    speed_bonus:         int = Field(default=50, ge=0, le=500)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -421,6 +423,8 @@ async def create_match(req: CreateMatchRequest):
         "title":               req.title,
         "total_rounds":        req.total_rounds,
         "round_duration_secs": req.round_duration_secs,
+        "points_base":         req.points_base,
+        "speed_bonus":         req.speed_bonus,
         "challenge_sequence":  selected_ids,  # ordine delle sfide per la partita
     })
 
@@ -430,6 +434,8 @@ async def create_match(req: CreateMatchRequest):
         "title":               req.title,
         "total_rounds":        req.total_rounds,
         "round_duration_secs": req.round_duration_secs,
+        "points_base":         req.points_base,
+        "speed_bonus":         req.speed_bonus,
         "challenge_sequence":  selected_ids,
     }
 
@@ -592,8 +598,8 @@ async def send_command(match_id: str, cmd: CommandRequest):
             is_correct      = is_correct,
             elapsed_seconds = elapsed_seconds,
             round_duration  = state.round_duration_secs,
-            points_base     = challenge.points_base,
-            speed_bonus     = challenge.speed_bonus,
+            points_base     = state.points_base,
+            speed_bonus     = state.speed_bonus,
         )
 
         events_to_emit.append(("AnswerSubmitted", {

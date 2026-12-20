@@ -35,7 +35,9 @@ export async function createMatch(
   title: string,
   totalRounds: number,
   roundDuration: number,
-): Promise<{ match_id: string; title: string; total_rounds: number; round_duration_secs: number }> {
+  pointsBase: number,
+  speedBonus: number,
+): Promise<{ match_id: string; title: string; total_rounds: number; round_duration_secs: number; points_base: number; speed_bonus: number }> {
   const res = await fetch(`${API}/matches`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -43,6 +45,8 @@ export async function createMatch(
       title,
       total_rounds:        totalRounds,
       round_duration_secs: roundDuration,
+      points_base:         pointsBase,
+      speed_bonus:         speedBonus,
     }),
   });
   return handleResponse(res);

@@ -90,6 +90,8 @@ def build_match_view(state: MatchState) -> Dict:
         "round_completed":      state.round_completed,
         "total_rounds":         state.total_rounds,
         "round_duration_secs":  state.round_duration_secs,
+        "points_base":          state.points_base,
+        "speed_bonus":          state.speed_bonus,
         "current_challenge_id": state.current_challenge_id,
         "leaderboard":          get_leaderboard(state),
         # Le risposte già pervenute nel round corrente (senza rivelare la scelta)
