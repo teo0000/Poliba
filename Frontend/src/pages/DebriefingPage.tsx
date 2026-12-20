@@ -1,30 +1,16 @@
 /*
- * DebriefingPage.tsx — Replay Step-by-Step (Debriefing in Aula)
+ * DebriefingPage.tsx — Riepilogo della partita
  * ==============================================================
  *
  * SCOPO DIDATTICO:
  *   Questa pagina implementa il requisito più importante del progetto:
- *   il replay mossa per mossa dell'intera partita per il debriefing in aula.
+ *   rivedere gli eventi della partita e controllare le risposte.
  *
  * COME FUNZIONA (Event Sourcing Time-Travel):
- *   1. Carica la timeline completa → GET /matches/{id}/replay
- *      (riceve la lista di tutti gli N eventi con summary)
- *   2. Per ogni step selezionato → GET /matches/{id}/replay/{step}
- *      Il backend ricostruisce lo stato applicando i primi N eventi:
- *      rebuild_state_at_step(events, step) in domain.py
- *   3. La UI mostra esattamente com'era la partita in quel momento:
- *      classifica parziale, evento corrente, sfida + spiegazione
+ *   Naviga tra gli eventi e visualizza la classifica aggiornata.
  *
  * NAVIGAZIONE:
- *   - Pulsanti ◀ PREV / NEXT ▶
- *   - Slider (input range) da 1 a N
- *   - Click su qualsiasi evento nella timeline in basso
- *
- * SPIEGAZIONE DIDATTICA:
- *   Quando il round è attivo, mostra la sfida completa con:
- *   - Lo snippet di codice
- *   - La risposta corretta evidenziata
- *   - La spiegazione del pattern (testo didattico dal catalogo)
+ *   - Pulsanti Indietro / Avanti e barra di scorrimento
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -129,7 +115,6 @@ export default function DebriefingPage() {
       {initLoading && (
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div className="text-center">
-            <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>⏳</div>
             <p className="text-muted">{t('loadingReplay')}</p>
           </div>
         </div>
@@ -172,44 +157,23 @@ export default function DebriefingPage() {
                   {t('next')}
                 </button>
 
-                {/* Contatore e hint */}
-                <div style={{ textAlign: 'right', minWidth: 100 }}>
+                <div style={{ textAlign: 'right', minWidth: 125 }}>
                   <div style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
-                    {loading ? '…' : step} <span className="text-muted">/ {totalSteps}</span>
-                  </div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                    {t('keyboardNavigation')}
+                    {loading ? '…' : t('eventCount', { current: step, total: totalSteps })}
                   </div>
                 </div>
               </div>
 
-              {/* Descrizione evento corrente */}
-              {currentStep && (
-                <div style={{
-                  marginTop: '0.75rem',
-                  padding: '0.6rem 1rem',
-                  background: 'rgba(99,102,241,0.08)',
-                  border: '1px solid rgba(99,102,241,0.2)',
-                  borderRadius: 'var(--radius)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                }}>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>
-                      {currentStep.current_event.event_type}
-                    </div>
-                    <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                      {localizeEventText(
-                        currentStep.current_event.event_type,
-                        currentStep.current_event.payload,
-                        currentStep.current_event.description,
-                        language,
-                        'description',
-                      )}
-                    </div>
-                  </div>
-                </div>
+              {currentStep && !answerReview && (
+                <p className="text-muted" style={{ marginTop: '0.75rem', fontSize: '0.9rem' }}>
+                  {localizeEventText(
+                    currentStep.current_event.event_type,
+                    currentStep.current_event.payload,
+                    currentStep.current_event.description,
+                    language,
+                    'description',
+                  )}
+                </p>
               )}
             </div>
 

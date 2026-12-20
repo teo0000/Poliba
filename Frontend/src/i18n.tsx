@@ -12,8 +12,8 @@ const translations: Record<Language, Record<string, string>> = {
     english: 'English',
     welcomeSubtitle: 'Politecnico di Bari, facoltà di Ingegneria informatica, Corso di Ingegneria del Software — a.a. 2026/27. Pagliari Teodoro',
     loading: 'Caricamento…',
-    replayLoadError: 'Errore nel caricamento del replay.',
-    stepLoadError: 'Errore nel caricamento del passaggio {step}.',
+    replayLoadError: 'Impossibile caricare il riepilogo della partita.',
+    stepLoadError: 'Impossibile caricare l’evento {step}.',
     welcome: 'Benvenuto nell’Arena ',
     welcomeDescription: 'Competi in tempo reale con i tuoi compagni per riconoscere i',
     winningDescription: 'Vince la squadra più veloce e precisa!',
@@ -93,31 +93,31 @@ const translations: Record<Language, Record<string, string>> = {
     pointsAndCorrect: '{points} punti · {correct} risposte corrette',
     finalLeaderboard: 'Classifica Finale',
     correctOfTotal: '{correct}/{total} corrette',
-    goToDebrief: 'Vai al Debriefing — Replay passo per passo',
+    goToDebrief: 'Rivedi la partita',
     backToLobby: '← Torna alla Lobby',
-    debriefing: 'Debriefing',
-    backToArena: '← Torna all’Arena',
-    loadingReplay: 'Caricamento replay in corso…',
-    previousStep: 'Passo precedente (←)',
-    previous: '◀ Prec',
-    nextStep: 'Passo successivo (→)',
-    next: 'Succ ▶',
-    keyboardNavigation: '← → usa le frecce per navigare',
+    debriefing: 'Riepilogo partita',
+    backToArena: 'Torna alla partita',
+    loadingReplay: 'Caricamento del riepilogo…',
+    previousStep: 'Evento precedente',
+    previous: 'Indietro',
+    nextStep: 'Evento successivo',
+    next: 'Avanti',
+    eventCount: 'Evento {current} di {total}',
     stateAtStep: ' Stato al passo {step}',
     state: 'Stato',
     round: 'Round',
     challenge: 'Sfida',
-    leaderboardAtStep: ' Classifica a questo punto',
+    leaderboardAtStep: 'Classifica',
     noTeamsYet: 'Nessuna squadra ancora.',
     replayLogAtStep: ' Registro al passo {step}',
     matchNotStartedAtStep: 'La partita non è ancora iniziata in questo passaggio.',
     noActiveChallenge: 'Nessuna sfida attiva in questo passaggio.',
     fullTimeline: ' Timeline completa — seleziona un evento per raggiungerlo',
     patternExplanation: ' Spiegazione del Pattern',
-    correctAnswer: 'Risposta corretta:',
-    answerCorrect: 'Risposta corretta',
-    answerIncorrect: 'Risposta errata',
-    yourAnswer: 'La tua risposta:',
+    correctAnswer: 'Soluzione:',
+    answerCorrect: 'Esito: corretto',
+    answerIncorrect: 'Esito: errato',
+    yourAnswer: 'Hai risposto:',
     noAnswer: 'Nessuna risposta',
     option: 'opzione {option}',
     difficultyEasy: 'facile',
@@ -214,30 +214,30 @@ const translations: Record<Language, Record<string, string>> = {
     pointsAndCorrect: '{points} points · {correct} correct answers',
     finalLeaderboard: 'Final Leaderboard',
     correctOfTotal: '{correct}/{total} correct',
-    goToDebrief: 'Open Debrief — Step-by-step Replay',
+    goToDebrief: 'Review match',
     backToLobby: '← Back to Lobby',
-    debriefing: 'Debrief',
-    backToArena: '← Back to the Arena',
-    loadingReplay: 'Loading replay…',
-    previousStep: 'Previous step (←)',
-    previous: '◀ Prev',
-    nextStep: 'Next step (→)',
-    next: 'Next ▶',
-    keyboardNavigation: '← → use arrow keys to navigate',
+    debriefing: 'Match review',
+    backToArena: 'Back to match',
+    loadingReplay: 'Loading match review…',
+    previousStep: 'Previous event',
+    previous: 'Previous',
+    nextStep: 'Next event',
+    next: 'Next',
+    eventCount: 'Event {current} of {total}',
     stateAtStep: ' State at step {step}',
     state: 'Status',
     round: 'Round',
     challenge: 'Challenge',
-    leaderboardAtStep: ' Leaderboard at this point',
+    leaderboardAtStep: 'Leaderboard',
     noTeamsYet: 'No teams yet.',
     replayLogAtStep: ' Log at step {step}',
     matchNotStartedAtStep: 'The match has not started at this point.',
     noActiveChallenge: 'There is no active challenge at this point.',
     fullTimeline: ' Full timeline — select an event to jump to it',
     patternExplanation: ' Pattern Explanation',
-    correctAnswer: 'Correct answer:',
-    answerCorrect: 'Correct answer',
-    answerIncorrect: 'Incorrect answer',
+    correctAnswer: 'Solution:',
+    answerCorrect: 'Result: correct',
+    answerIncorrect: 'Result: incorrect',
     yourAnswer: 'Your answer:',
     noAnswer: 'No answer',
     option: 'option {option}',
@@ -251,8 +251,8 @@ const translations: Record<Language, Record<string, string>> = {
     titleCopyFailed: 'Could not copy the code.',
     dbError: 'Could not communicate with the server.',
     loading: 'Loading…',
-    replayLoadError: 'Could not load the replay.',
-    stepLoadError: 'Could not load step {step}.',
+    replayLoadError: 'Could not load the match review.',
+    stepLoadError: 'Could not load event {step}.',
   },
 };
 
@@ -343,7 +343,6 @@ export function localizeEventText(
   if (language === 'it') return original;
   const team = String(payload.team_name ?? payload.team_id ?? '?');
   const round = String(payload.round_number ?? '?');
-  const challenge = String(payload.challenge_id ?? '?');
   const points = Number(payload.points_delta ?? 0);
 
   if (kind === 'summary') {
@@ -381,10 +380,10 @@ export function localizeEventText(
     case 'MatchCreated': return `Match '${String(payload.title ?? '')}' created`;
     case 'PlayerJoined': return `${String(payload.player_name ?? '?')} joined team '${String(payload.team_name ?? '?')}'`;
     case 'MatchStarted': return 'The match has started!';
-    case 'RoundStarted': return `Round ${round} begins — challenge #${challenge}`;
+    case 'RoundStarted': return `Round ${round} started`;
     case 'AnswerSubmitted': return `Team '${team}' submitted an answer`;
     case 'AnswerEvaluated': return `Answer ${payload.is_correct ? 'correct' : 'incorrect'} for team '${team}' (${points >= 0 ? '+' : ''}${points} points)`;
-    case 'RoundEnded': return `Round ${round} ended. Correct answer: '${String(payload.correct_option ?? '?')}'`;
+    case 'RoundEnded': return `Round ${round} ended`;
     case 'MatchFinished': return `Match finished! Winner: '${String(payload.winner_team_name ?? 'N/A')}'`;
     default: return original;
   }
