@@ -201,6 +201,12 @@ export default function DebriefingPage() {
                         <strong className="text-success">{correctOption.id}. {correctOption.label}</strong>
                       </p>
                     )}
+                    {challenge.explanation && (
+                      <div className="mt-1">
+                        <p className="card-title">{t('answerExplanation')}</p>
+                        <p style={{ lineHeight: 1.6 }}>{challenge.explanation}</p>
+                      </div>
+                    )}
                   </div>
                 )}
                 {answerReview && !challenge && (
