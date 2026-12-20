@@ -31,7 +31,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getFullReplay, getReplayStep } from '../api';
 import { ReplayStepView, ReplayTimeline } from '../types';
-import { localizeApiError, localizeChallenge, localizeEventText, useLanguage } from '../i18n';
+import { localizeApiError, localizeEventText, useLanguage } from '../i18n';
 
 export default function DebriefingPage() {
   const { matchId } = useParams<{ matchId: string }>();
@@ -92,6 +92,7 @@ export default function DebriefingPage() {
 
   const totalSteps = timeline?.total_steps ?? 0;
   const rankLabels = ['1', '2', '3', '4'];
+  const answerReview = currentStep?.current_event.event_type === 'AnswerEvaluated' ? currentStep : null;
 
   // ══════════════════════════════════════════════════════════
   //  RENDER
@@ -105,7 +106,7 @@ export default function DebriefingPage() {
             Pattern <span>Arena</span>
           </Link>
           <span className="badge badge-finished">{t('debriefing')}</span>
-          {currentStep && (
+          {currentStep && !answerReview && (
             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
               {currentStep.title}
             </span>
@@ -214,7 +215,12 @@ export default function DebriefingPage() {
 
             {/* ── Corpo del debriefing (2 colonne) ─────── */}
             {currentStep && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', alignItems: 'start' }}>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: answerReview ? 'repeat(2, minmax(0, 1fr))' : '1fr',
+                gap: '1.5rem',
+                alignItems: 'start',
+              }}>
 
                 {/* ── Colonna sinistra: Stato al passo N ── */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -242,21 +248,32 @@ export default function DebriefingPage() {
 
                 </div>
 
-                {/* ── Colonna destra: Sfida + Spiegazione ─ */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                  {currentStep.challenge ? (
-                    <DebriefingChallengePanel challenge={currentStep.challenge} />
-                  ) : (
-                    <div className="card text-center" style={{ padding: '3rem 1rem' }}>
-                      <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }} aria-hidden="true"></div>
-                      <p className="text-muted">
-                        {currentStep.status === 'WAITING'
-                          ? t('matchNotStartedAtStep')
-                          : t('noActiveChallenge')}
+                {answerReview && (
+                  <div className="card">
+                    <p
+                      className="card-title"
+                      style={{ color: answerReview.current_event.payload.is_correct === true ? 'var(--success)' : 'var(--error)' }}
+                    >
+                      {answerReview.current_event.payload.is_correct === true ? t('answerCorrect') : t('answerIncorrect')}
+                    </p>
+                    <p>
+                      {t('yourAnswer')}{' '}
+                      <strong>
+                        {typeof answerReview.current_event.payload.selected_option === 'string'
+                          ? t('option', { option: answerReview.current_event.payload.selected_option })
+                          : t('noAnswer')}
+                      </strong>
+                    </p>
+                    {answerReview.challenge?.correct_option && (
+                      <p className="mt-1">
+                        {t('correctAnswer')}{' '}
+                        <strong className="text-success">
+                          {t('option', { option: answerReview.challenge.correct_option })}
+                        </strong>
                       </p>
-                    </div>
-                  )}
-                </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
@@ -267,88 +284,3 @@ export default function DebriefingPage() {
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// SUB-COMPONENTE: Sfida nel Debriefing (con risposta e spiegazione)
-// ─────────────────────────────────────────────────────────────────────────────
-
-function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<ReplayStepView['challenge']> }) {
-  const { language, t } = useLanguage();
-  const localized = localizeChallenge(challenge, language);
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      {/* Header */}
-      <div className="card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-          <span style={{ fontSize: '1.6rem' }} aria-hidden="true"></span>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <strong style={{ fontSize: '1.2rem' }}>{challenge.pattern_name}</strong>
-            </div>
-          </div>
-        </div>
-
-        {/* Scenario */}
-        <div style={{
-          background: 'var(--bg-secondary)', border: '1px solid var(--border)',
-          borderRadius: 'var(--radius)', padding: '0.75rem 1rem', marginBottom: '0.75rem',
-        }}>
-          <p style={{ color: 'var(--text-primary)', lineHeight: 1.6 }}>{localized.scenario_text}</p>
-        </div>
-
-        {/* Code snippet */}
-        {localized.code_snippet && (
-          <pre className="code-block">{localized.code_snippet}</pre>
-        )}
-
-        {/* Opzioni con risposta evidenziata */}
-        <div className="options-grid" style={{ marginTop: '0.75rem' }}>
-          {challenge.options.map(opt => {
-            const isCorrect = challenge.correct_option && opt.id === challenge.correct_option;
-            return (
-              <div
-                key={opt.id}
-                className={`option-btn ${isCorrect ? 'correct' : ''}`}
-                style={{ cursor: 'default' }}
-              >
-                <span className="option-id" style={{ color: isCorrect ? 'var(--success)' : undefined }}>
-                  {isCorrect ? 'OK' : opt.id}
-                </span>
-                <span>{localized.options.find(item => item.id === opt.id)?.label ?? opt.label}</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Spiegazione didattica */}
-      {challenge.explanation && (
-        <div className="card fade-in" style={{
-          borderColor: 'rgba(99,102,241,0.3)',
-          background: 'rgba(99,102,241,0.05)',
-        }}>
-          <p className="card-title text-accent">{t('patternExplanation')}</p>
-          <p style={{ lineHeight: 1.75, color: 'var(--text-primary)', fontSize: '0.95rem' }}>
-            {localized.explanation}
-          </p>
-        </div>
-      )}
-
-      {/* Badge risposta corretta */}
-      {challenge.correct_option && (
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: '0.5rem',
-          padding: '0.75rem 1rem',
-          background: 'rgba(63,185,80,0.08)',
-          border: '1px solid rgba(63,185,80,0.3)',
-          borderRadius: 'var(--radius)',
-        }}>
-          <span style={{ fontSize: '1.2rem' }}>OK</span>
-          <span>
-            {t('correctAnswer')} <strong style={{ color: 'var(--success)' }}>{t('option', { option: challenge.correct_option })}</strong>
-          </span>
-        </div>
-      )}
-    </div>
-  );
-}
