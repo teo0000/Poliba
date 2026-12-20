@@ -14,7 +14,7 @@ export const englishChallenges: Record<number, EnglishChallenge> = {
       C: 'Prototype',
       D: 'Builder',
     },
-    explanation: 'Singleton ensures that a class has only one instance and provides a global access point to it. The __new__ method checks whether _instance is None: it creates the object only on the first access and returns the same object thereafter. Use this pattern sparingly, since it introduces global coupling; common examples include logging, configuration, and connection pools.',
+    explanation: 'Singleton is correct because every module needs to use the same logger. The program creates it once and reuses it.',
     code: `class Logger:
     _instance = None
 
@@ -34,7 +34,7 @@ export const englishChallenges: Record<number, EnglishChallenge> = {
       C: 'Factory Method',
       D: 'Prototype',
     },
-    explanation: 'Factory Method defines an interface for creating an object while leaving subclasses to decide which concrete class to instantiate. The abstract create_notification() method is the factory method: each subclass, such as EmailFactory or SMSFactory, implements it differently. Client code depends on the abstraction, supporting the Open/Closed Principle.',
+    explanation: 'Factory Method is correct because each notification type is chosen by its own class. The rest of the program does not need to know the details.',
     code: `from abc import ABC, abstractmethod
 
 class NotificationFactory(ABC):
@@ -58,7 +58,7 @@ class EmailFactory(NotificationFactory):
       C: 'Command',
       D: 'State',
     },
-    explanation: 'Strategy defines a family of algorithms, encapsulates each one, and makes them interchangeable. The context (Sorter) delegates execution to the current strategy without knowing its implementation details. Adding MergeSort then requires a new strategy rather than changes to Sorter, supporting the Open/Closed Principle.',
+    explanation: 'Strategy is correct because it lets you choose which sorting method to use without changing the rest of the program.',
     code: `from abc import ABC, abstractmethod
 
 class SortStrategy(ABC):
@@ -88,7 +88,7 @@ class Sorter:
       C: 'Chain of Responsibility',
       D: 'Facade',
     },
-    explanation: 'Observer (also known as Publish-Subscribe) defines a one-to-many dependency: when the subject changes state, all registered observers are notified automatically. The subject does not need to know the concrete observer classes, only their interface. This is the basis of event systems, reactive frameworks, and the WebSocket updates used by this project.',
+    explanation: 'Observer is correct because when the order changes, all registered modules are notified without calling them one by one.',
     code: `class OrderSubject:
     def __init__(self):
         self._observers = []
@@ -113,7 +113,7 @@ class Sorter:
       C: 'Decorator',
       D: 'Bridge',
     },
-    explanation: 'Decorator wraps an object to add behavior dynamically without modifying it or relying on multiple inheritance. Each decorator implements the same interface as the component and holds a reference to it. MilkDecorator(Coffee()) adds milk without changing Coffee. Python decorators such as @property use a related wrapping idea.',
+    explanation: 'Decorator is correct because you can add ingredients to a drink without changing the basic recipe or creating a class for every combination.',
     code: `from abc import ABC, abstractmethod
 
 class Beverage(ABC):
@@ -142,7 +142,7 @@ class MilkDecorator(Beverage):
       C: 'Bridge',
       D: 'Proxy',
     },
-    explanation: 'Adapter converts a class interface into another interface expected by the client. It is useful for integrating legacy code, third-party libraries, or external APIs without modifying them, and supports the Open/Closed Principle. Like a travel plug adapter, it makes incompatible interfaces work together.',
+    explanation: 'Adapter is correct because it converts your system’s request into the format the payment library expects, without changing the library.',
     code: `class LegacyPaymentGateway:
     """A legacy interface that cannot be changed."""
     def process_payment(self, amount: float, currency: str):
@@ -164,7 +164,7 @@ class PaymentAdapter:
       C: 'Command',
       D: 'Template Method',
     },
-    explanation: 'The State pattern lets an object change its behavior when its internal state changes, as if its class had changed. Each state is a separate class with the same interface. The context delegates to its current state, which can transition to another state. In this project, the match also follows the states WAITING → RUNNING → FINISHED, although it uses a state machine rather than the classic class-based GoF implementation.',
+    explanation: 'State is correct because the vending machine behaves differently depending on its situation, such as before or after a coin is inserted.',
     code: `class VendingMachine:
     def __init__(self):
         self.state = IdleState(self)
@@ -191,7 +191,7 @@ class IdleState:
       C: 'Chain of Responsibility',
       D: 'Iterator',
     },
-    explanation: 'Command encapsulates a request as an object, making it possible to parameterize clients, queue or log operations, and support undo/redo. A command history can store the operations and call undo() on the latest one. CQRS, used architecturally in this project, also represents operations as commands, but it is not the same as implementing the classic GoF Command pattern.',
+    explanation: 'Command is correct because each change is saved as an action. The editor can then undo the latest action and restore the text.',
     code: `from abc import ABC, abstractmethod
 
 class Command(ABC):

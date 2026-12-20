@@ -81,11 +81,8 @@ class Logger:
         ),
         correct_option = "B",
         explanation    = (
-            "Il Singleton garantisce che una classe abbia una sola istanza e fornisce un punto "
-            "di accesso globale. Il metodo __new__ controlla se _instance è None: solo al primo "
-            "accesso crea l'oggetto, poi restituisce sempre lo stesso. "
-            " Attenzione: il Singleton crea accoppiamento globale — usalo solo per "
-            "logging, configurazione e connection pool."
+            "La risposta è Singleton perché tutti i moduli devono usare lo stesso logger. "
+            "Così il programma ne crea uno solo e lo riutilizza."
         ),
     ),
 
@@ -122,11 +119,8 @@ class EmailFactory(NotificationFactory):
         ),
         correct_option = "C",
         explanation    = (
-            "Il Factory Method definisce un'interfaccia per creare oggetti, ma lascia alle "
-            "sottoclassi la decisione su quale classe concreta istanziare. "
-            "Il metodo astratto create_notification() è il 'factory method': ogni sottoclasse "
-            "(EmailFactory, SMSFactory) lo implementa a modo suo. "
-            "Il codice client usa solo l'interfaccia astratta → principio Open/Closed."
+            "La risposta è Factory Method perché ogni tipo di notifica viene scelto "
+            "dalla sua classe dedicata. Il resto del programma non deve conoscere i dettagli."
         ),
     ),
 
@@ -169,11 +163,8 @@ class Sorter:
         ),
         correct_option = "B",
         explanation    = (
-            "Lo Strategy definisce una famiglia di algoritmi, li incapsula e li rende "
-            "intercambiabili. Il Context (Sorter) delega l'esecuzione alla strategia corrente "
-            "senza sapere i dettagli implementativi. "
-            "Elimina i rami condizionali e rispetta Open/Closed: aggiungere MergeSort significa "
-            "solo creare una nuova classe senza toccare Sorter."
+            "La risposta è Strategy perché permette di scegliere l'algoritmo di ordinamento "
+            "da usare senza cambiare il resto del programma."
         ),
     ),
 
@@ -211,11 +202,8 @@ class OrderSubject:
         ),
         correct_option = "B",
         explanation    = (
-            "L'Observer (Publish-Subscribe) definisce una dipendenza 1-a-molti: quando il Subject "
-            "cambia stato, tutti gli Observer registrati vengono notificati automaticamente. "
-            "Il Subject non conosce le classi concrete degli osservatori (solo l'interfaccia). "
-            " È la base degli event system, dei framework reactive e del WebSocket "
-            "usato in questo stesso progetto!"
+            "La risposta è Observer perché, quando cambia lo stato dell'ordine, "
+            "tutti i moduli registrati ricevono una notifica senza essere chiamati uno per uno."
         ),
     ),
 
@@ -257,11 +245,8 @@ class MilkDecorator(Beverage):
         ),
         correct_option = "C",
         explanation    = (
-            "Il Decorator avvolge un oggetto aggiungendo comportamento dinamicamente senza "
-            "modificarlo né usare l'ereditarietà multipla. Ogni decorator implementa la stessa "
-            "interfaccia del componente e contiene un riferimento ad esso. "
-            "MilkDecorator(Coffee()) aggiunge il latte senza toccare Coffee. "
-            " È lo stesso meccanismo dei decoratori Python (@functools.wraps, @property)."
+            "La risposta è Decorator perché permette di aggiungere ingredienti alla bevanda "
+            "senza modificare la ricetta di base o creare una classe per ogni combinazione."
         ),
     ),
 
@@ -296,11 +281,8 @@ class PaymentAdapter:
         ),
         correct_option = "B",
         explanation    = (
-            "L'Adapter (Wrapper) converte l'interfaccia di una classe in un'altra interfaccia "
-            "che il client si aspetta. È indispensabile per integrare codice legacy, librerie "
-            "di terze parti o API esterne senza modificarle. "
-            "Rispetta Open/Closed. È identico all'adattatore elettrico da viaggio: "
-            "stesso concetto fisico, applicato al software."
+            "La risposta è Adapter perché traduce la chiamata del tuo sistema nel formato "
+            "richiesto dalla libreria di pagamento, senza modificarla."
         ),
     ),
 
@@ -340,11 +322,8 @@ class IdleState:
         ),
         correct_option = "B",
         explanation    = (
-            "Lo State permette a un oggetto di alterare il proprio comportamento quando il suo "
-            "stato interno cambia, apparendo come se cambiasse classe. Ogni stato è una classe "
-            "separata con la stessa interfaccia. Il Context delega al suo stato corrente, che "
-            "può transitare ad altri stati. "
-            " Il match in questo progetto usa esattamente questo: WAITING → RUNNING → FINISHED."
+            "La risposta è State perché le azioni del distributore cambiano in base alla "
+            "situazione corrente, per esempio prima o dopo aver inserito una moneta."
         ),
     ),
 
@@ -387,11 +366,8 @@ class Editor:
         ),
         correct_option = "B",
         explanation    = (
-            "Il Command incapsula una richiesta come oggetto, permettendo di parametrizzare "
-            "i client, fare coda di operazioni, loggare e supportare undo/redo. "
-            "La storia dei comandi è una lista: undo() chiama il metodo inverso dell'ultimo. "
-            " CQRS (l'architettura di questo progetto!) è un'evoluzione del Command: ogni "
-            "comando genera un evento immutabile anziché modificare direttamente lo stato."
+            "La risposta è Command perché ogni modifica viene registrata come un'azione. "
+            "Così l'editor può annullare l'ultima azione e ripristinare il testo."
         ),
     ),
 ]
