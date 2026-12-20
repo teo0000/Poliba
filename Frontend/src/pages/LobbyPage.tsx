@@ -245,12 +245,6 @@ export default function LobbyPage() {
                 </button>
               </form>
 
-              <hr className="divider" />
-              <p className="text-muted text-center" style={{ fontSize: '0.85rem' }}>
-                {t('noMatchId')}{' '}
-                <button className="btn btn-ghost" style={{ padding: '0.1rem 0.5rem', fontSize: '0.85rem' }}
-                  onClick={() => setActiveTab('create')}>{t('createYourOwn')}</button>.
-              </p>
             </div>
           )}
 
