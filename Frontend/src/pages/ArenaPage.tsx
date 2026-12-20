@@ -156,7 +156,7 @@ export default function ArenaPage() {
           {/* Info round */}
           {view && view.status === 'RUNNING' && (
             <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-              Round <strong style={{ color: 'var(--text-primary)' }}>{view.current_round}</strong>
+              {t('round')} <strong style={{ color: 'var(--text-primary)' }}>{view.current_round}</strong>
               /{view.total_rounds}
             </span>
           )}
@@ -170,7 +170,7 @@ export default function ArenaPage() {
 
           {/* Indicatore WS */}
           <span className={`badge ${connected ? 'badge-ws-ok' : 'badge-ws-err'} animate-pulse`}>
-            {connected ? 'Live' : t('disconnected')}
+            {connected ? t('connected') : t('disconnected')}
           </span>
 
           {/* Info giocatore */}
@@ -251,7 +251,7 @@ export default function ArenaPage() {
                   {submitted    ? t('answerSubmitted')
                    : cmdLoading ? t('sending')
                    : timeLeft === 0 ? t('timeExpired')
-                   : selectedOption ? t('sendAnswer', { option: selectedOption })
+                   : selectedOption ? t('sendAnswer')
                    : t('selectOption')}
                 </button>
 

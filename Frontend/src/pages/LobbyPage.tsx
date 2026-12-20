@@ -136,7 +136,7 @@ export default function LobbyPage() {
                 {createdId.toUpperCase()}
               </div>
               <p className="mt-1 text-muted" style={{ fontSize: '0.8rem' }}>
-                ({t('clickToCopy')}) — {t('copyAndHost')}
+                {t('clickToCopy')} · {t('copyAndHost')}
               </p>
             </div>
           )}
