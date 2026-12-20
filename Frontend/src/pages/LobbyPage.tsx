@@ -34,8 +34,6 @@ export default function LobbyPage() {
   // ── Form "Crea Partita" ───────────────────────────────────
   const [title,         setTitle]         = useState('');
   const [totalRounds,   setTotalRounds]   = useState(5);
-  const [pointsBase,    setPointsBase]    = useState(100);
-  const [speedBonus,    setSpeedBonus]    = useState(50);
   const [createdId,     setCreatedId]     = useState<string | null>(null);
 
   // ── Form "Entra in Partita" ───────────────────────────────
@@ -52,7 +50,7 @@ export default function LobbyPage() {
     e.preventDefault();
     setLoading(true); setError(null);
     try {
-      const result = await createMatch(title.trim() || 'Pattern Arena', totalRounds, 30, pointsBase, speedBonus);
+      const result = await createMatch(title.trim() || 'Pattern Arena', totalRounds, 30, 100, 50);
       setCreatedId(result.match_id);
       setJoinMatchId(result.match_id);  // pre-compila il campo join
       setActiveTab('join');             // passa alla tab join
@@ -183,49 +181,12 @@ export default function LobbyPage() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' }}>
                   <div className="form-group">
-                    <label htmlFor="rounds">
-                      {t('roundsCount')}
-                    </label>
+                    <label htmlFor="rounds">{t('roundsCount')}: <strong>{totalRounds}</strong></label>
                     <input
                       id="rounds" type="range"
                       min={1} max={8} value={totalRounds}
                       onChange={e => setTotalRounds(Number(e.target.value))}
                     />
-                      <strong className="text-accent">{totalRounds} {t('roundsUnit')}</strong>
-                  </div>
-                    <div className="form-group">
-                      <label htmlFor="points-base">{t('pointsBase')}</label>
-                      <input
-                        id="points-base" type="number" min={0} max={1000} step={10}
-                        value={pointsBase}
-                        onChange={e => setPointsBase(Math.max(0, Math.min(1000, Number(e.target.value))))}
-                        required
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label htmlFor="speed-bonus">{t('speedBonusPoints')}</label>
-                      <input
-                        id="speed-bonus" type="number" min={0} max={500} step={10}
-                        value={speedBonus}
-                        onChange={e => setSpeedBonus(Math.max(0, Math.min(500, Number(e.target.value))))}
-                        required
-                      />
-                    </div>
-                </div>
-
-                {/* Riepilogo */}
-                <div className="card mt-2" style={{ background: 'var(--bg-secondary)', padding: '0.75rem 1rem' }}>
-                  <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-                    {[
-                      { label: t('correctPoints'), value: `${pointsBase} pt` },
-                      { label: t('speedBonus'), value: `+${speedBonus} pt` },
-                      { label: t('availablePatterns'), value: t('availableCount') },
-                    ].map(item => (
-                      <div key={item.label}>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{item.label}</div>
-                        <div style={{ fontWeight: 600 }}>{item.value}</div>
-                      </div>
-                    ))}
                   </div>
                 </div>
 

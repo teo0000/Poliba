@@ -31,7 +31,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getFullReplay, getReplayStep } from '../api';
 import { ReplayStepView, ReplayTimeline, TimelineStep } from '../types';
-import { localizeApiError, localizeChallenge, localizeEventText, localizeHistory, useLanguage } from '../i18n';
+import { localizeApiError, localizeChallenge, localizeEventText, useLanguage } from '../i18n';
 
 export default function DebriefingPage() {
   const { matchId } = useParams<{ matchId: string }>();
@@ -237,30 +237,6 @@ export default function DebriefingPage() {
                 {/* ── Colonna sinistra: Stato al passo N ── */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
 
-                  {/* Info stato partita */}
-                  <div className="card">
-                    <p className="card-title">{t('stateAtStep', { step })}</p>
-                    <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-                      <div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('state')}</div>
-                        <span className={`badge badge-${currentStep.status.toLowerCase()}`}>
-                          {currentStep.status === 'WAITING' ? t('statusWaiting') :
-                            currentStep.status === 'RUNNING' ? t('statusRunning') : t('statusFinished')}
-                        </span>
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('round')}</div>
-                        <div style={{ fontWeight: 600 }}>{currentStep.current_round}/{currentStep.total_rounds}</div>
-                      </div>
-                      {currentStep.current_challenge_id && (
-                        <div>
-                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('challenge')}</div>
-                          <div style={{ fontWeight: 600 }}>#{currentStep.current_challenge_id}</div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
                   {/* Classifica parziale */}
                   <div className="card">
                     <p className="card-title">{t('leaderboardAtStep')}</p>
@@ -282,15 +258,6 @@ export default function DebriefingPage() {
                     )}
                   </div>
 
-                  {/* Log storico fino a questo step */}
-                  <div className="card">
-                    <p className="card-title">{t('replayLogAtStep', { step })}</p>
-                    <div className="history-log">
-                      {[...currentStep.history_log].reverse().map((entry, i) => (
-                        <div key={i} className="log-entry">{localizeHistory(entry, language)}</div>
-                      ))}
-                    </div>
-                  </div>
                 </div>
 
                 {/* ── Colonna destra: Sfida + Spiegazione ─ */}
@@ -360,7 +327,6 @@ export default function DebriefingPage() {
 function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<ReplayStepView['challenge']> }) {
   const { language, t } = useLanguage();
   const localized = localizeChallenge(challenge, language);
-  const diffColor = { easy: 'var(--success)', medium: 'var(--warning)', hard: 'var(--error)' }[challenge.difficulty] ?? 'var(--accent)';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -371,12 +337,6 @@ function DebriefingChallengePanel({ challenge }: { challenge: NonNullable<Replay
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <strong style={{ fontSize: '1.2rem' }}>{challenge.pattern_name}</strong>
-              <span style={{
-                fontSize: '0.7rem', fontWeight: 600, padding: '0.1rem 0.5rem',
-                borderRadius: 999, background: `${diffColor}22`, color: diffColor, textTransform: 'uppercase',
-              }}>
-                {t(`difficulty${challenge.difficulty[0].toUpperCase()}${challenge.difficulty.slice(1)}`)}
-              </span>
             </div>
           </div>
         </div>

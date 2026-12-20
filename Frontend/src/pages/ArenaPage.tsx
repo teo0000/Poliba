@@ -23,7 +23,7 @@ import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useMatchWebSocket } from '../hooks/useWebSocket';
 import { startMatch, startRound, submitAnswer } from '../api';
 import { Challenge, PlayerSession } from '../types';
-import { localizeApiError, localizeChallenge, localizeHistory, useLanguage } from '../i18n';
+import { localizeApiError, localizeChallenge, useLanguage } from '../i18n';
 
 export default function ArenaPage() {
   const { matchId }  = useParams<{ matchId: string }>();
@@ -224,7 +224,6 @@ export default function ArenaPage() {
                     <div className="timer-bar" style={{ width: `${pct}%`, background: timerColor }} />
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                    <span>{t('correctInFirstHalf', { points: view.speed_bonus })}</span>
                     <span>{t('teamsAnswered', { answered: view.teams_answered.length, total: view.leaderboard.length })}</span>
                   </div>
                 </div>
@@ -233,8 +232,6 @@ export default function ArenaPage() {
                 {view.current_challenge ? (
                   <ChallengePanel
                     challenge={view.current_challenge}
-                    pointsBase={view.points_base}
-                    speedBonus={view.speed_bonus}
                     selectedOption={selectedOption}
                     submitted={submitted}
                     onSelect={setSelectedOption}
@@ -276,7 +273,6 @@ export default function ArenaPage() {
                   teamsAnswered={view.teams_answered}
                   rankLabels={rankLabels}
                 />
-                <HistoryCard log={view.history_log} />
               </aside>
             </div>
           )}
@@ -347,17 +343,14 @@ function WaitingPanel({ view, matchId, session, cmdLoading, onStartMatch }: {
   );
 }
 
-function ChallengePanel({ challenge, pointsBase, speedBonus, selectedOption, submitted, onSelect }: {
+function ChallengePanel({ challenge, selectedOption, submitted, onSelect }: {
   challenge: Challenge;
-  pointsBase: number;
-  speedBonus: number;
   selectedOption: string | null;
   submitted: boolean;
   onSelect: (id: string) => void;
 }) {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const localized = localizeChallenge(challenge, language);
-  const diffColor = { easy: 'var(--success)', medium: 'var(--warning)', hard: 'var(--error)' }[challenge.difficulty];
 
   return (
     <div className="card fade-in">
@@ -367,15 +360,6 @@ function ChallengePanel({ challenge, pointsBase, speedBonus, selectedOption, sub
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <strong style={{ fontSize: '1.1rem' }}>{challenge.pattern_name}</strong>
-            <span style={{
-              fontSize: '0.7rem', fontWeight: 600, padding: '0.1rem 0.5rem',
-              borderRadius: 999, background: `${diffColor}22`, color: diffColor, textTransform: 'uppercase',
-            }}>
-              {t(`difficulty${challenge.difficulty[0].toUpperCase()}${challenge.difficulty.slice(1)}`)}
-            </span>
-          </div>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            {t('basePoints', { points: pointsBase, bonus: speedBonus })}
           </div>
         </div>
       </div>
@@ -473,21 +457,6 @@ function LeaderboardCard({ leaderboard, myTeamId, teamsAnswered, rankLabels }: {
   );
 }
 
-function HistoryCard({ log }: { log: string[] }) {
-  const { language, t } = useLanguage();
-  return (
-    <div className="card">
-      <p className="card-title">{t('eventLog')}</p>
-      <div className="history-log">
-        {[...log].reverse().map((entry, i) => (
-          <div key={i} className="log-entry">{localizeHistory(entry, language)}</div>
-        ))}
-        {log.length === 0 && <p className="text-muted" style={{ fontSize: '0.8rem' }}>{t('noEvents')}</p>}
-      </div>
-    </div>
-  );
-}
-
 function FinishedPanel({ view, matchId, rankLabels }: {
   view: NonNullable<ReturnType<typeof useMatchWebSocket>['view']>;
   matchId: string;
@@ -498,13 +467,12 @@ function FinishedPanel({ view, matchId, rankLabels }: {
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div className="card text-center fade-in">
-        <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }} aria-hidden="true"></div>
         <h2>{t('matchFinished')}</h2>
         {winner && (
           <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(241,224,90,0.1)', borderRadius: 'var(--radius)', border: '1px solid rgba(241,224,90,0.3)' }}>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('winner')}</div>
             <div style={{ fontSize: '1.6rem', fontWeight: 700, color: 'var(--gold)' }}>{winner.team_name}</div>
-            <div style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>{t('pointsAndCorrect', { points: winner.score, correct: winner.correct_answers })}</div>
+            <div style={{ fontSize: '1rem', color: 'var(--text-muted)' }}>{winner.score} pt</div>
           </div>
         )}
       </div>
