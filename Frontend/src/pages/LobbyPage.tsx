@@ -103,7 +103,7 @@ export default function LobbyPage() {
         </div>
       </header>
 
-      {/* ── Hero ─────────────────────────────────────────── */}
+      {/* ── Hero ───────────────────────────────────────────
       <div style={{
         background: 'linear-gradient(135deg, rgba(99,102,241,0.15) 0%, rgba(99,102,241,0.03) 100%)',
         borderBottom: '1px solid var(--border)',
@@ -117,7 +117,7 @@ export default function LobbyPage() {
             {t('winningDescription')}
           </p>
         </div>
-      </div>
+      </div> */}
 
       {/* ── Contenuto principale ─────────────────────────── */}
       <main style={{ flex: 1, padding: '2.5rem 0' }}>
