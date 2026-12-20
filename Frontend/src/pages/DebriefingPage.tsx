@@ -30,7 +30,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getFullReplay, getReplayStep } from '../api';
-import { ReplayStepView, ReplayTimeline, TimelineStep } from '../types';
+import { ReplayStepView, ReplayTimeline } from '../types';
 import { localizeApiError, localizeChallenge, localizeEventText, useLanguage } from '../i18n';
 
 export default function DebriefingPage() {
@@ -92,23 +92,6 @@ export default function DebriefingPage() {
 
   const totalSteps = timeline?.total_steps ?? 0;
   const rankLabels = ['1', '2', '3', '4'];
-
-  // ── Icone per tipo di evento ──────────────────────────────
-  function eventIcon(eventType: string): string {
-    const icons: Record<string, string> = {
-      MatchCreated: '●', PlayerJoined: '●', MatchStarted: '●',
-      RoundStarted: '●', AnswerSubmitted: '●', AnswerEvaluated: '●',
-      RoundEnded: '●', MatchFinished: '●',
-    };
-    return icons[eventType] ?? '●';
-  }
-
-  function stepBadgeClass(eventType: string): string {
-    if (eventType === 'AnswerEvaluated') return '';  // usiamo il colore dalla payload
-    if (eventType === 'MatchFinished')   return 'answer-ok';
-    if (eventType === 'RoundStarted')    return 'answer-ok';
-    return '';
-  }
 
   // ══════════════════════════════════════════════════════════
   //  RENDER
@@ -211,7 +194,6 @@ export default function DebriefingPage() {
                   alignItems: 'center',
                   gap: '0.75rem',
                 }}>
-                  <span style={{ fontSize: '1.2rem' }}>{eventIcon(currentStep.current_event.event_type)}</span>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>
                       {currentStep.current_event.event_type}
@@ -277,41 +259,6 @@ export default function DebriefingPage() {
                 </div>
               </div>
             )}
-
-            {/* ── Timeline completa ─────────────────────── */}
-            <div className="card mt-2">
-              <p className="card-title">{t('fullTimeline')}</p>
-              <div className="timeline">
-                {timeline.steps.map((s: TimelineStep) => {
-                  let cls = stepBadgeClass(s.event_type);
-                  // Colora gli AnswerEvaluated in base a is_correct (dal summary)
-                  if (s.event_type === 'AnswerEvaluated') {
-                    cls = (language === 'it' ? s.summary : localizeEventText(
-                      s.event_type,
-                      {},
-                      s.summary,
-                      language,
-                      'summary',
-                    )).includes('corretta') ? 'answer-ok' : 'answer-err';
-                  }
-                  const summary = localizeEventText(s.event_type, {}, s.summary, language, 'summary');
-                  return (
-                    <button
-                      key={s.step}
-                      className={`timeline-step ${cls} ${s.step === step ? 'active' : ''}`}
-                      onClick={() => loadStep(s.step)}
-                      title={summary}
-                    >
-                      <span>{eventIcon(s.event_type)}</span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem' }}>#{s.step}</span>
-                      <span style={{ maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {s.event_type.replace(/([A-Z])/g, ' $1').trim()}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
           </div>
         </main>
