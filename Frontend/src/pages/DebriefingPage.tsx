@@ -13,11 +13,11 @@
  *   - Pulsanti Indietro / Avanti e barra di scorrimento
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getFullReplay, getReplayStep } from '../api';
 import { ReplayStepView, ReplayTimeline } from '../types';
-import { localizeApiError, localizeEventText, useLanguage } from '../i18n';
+import { localizeApiError, localizeChallenge, useLanguage } from '../i18n';
 
 export default function DebriefingPage() {
   const { matchId } = useParams<{ matchId: string }>();
@@ -26,7 +26,7 @@ export default function DebriefingPage() {
   // ── Dati ─────────────────────────────────────────────────
   const [timeline,     setTimeline]     = useState<ReplayTimeline | null>(null);
   const [currentStep,  setCurrentStep]  = useState<ReplayStepView | null>(null);
-  const [step,         setStep]         = useState(1);
+  const [answerIndex,  setAnswerIndex]  = useState(0);
   const [loading,      setLoading]      = useState(false);
   const [initLoading,  setInitLoading]  = useState(true);
   const [error,        setError]        = useState<string | null>(null);
@@ -45,40 +45,53 @@ export default function DebriefingPage() {
       });
   }, [matchId, language, t]);
 
-  // ── Carica lo stato per lo step corrente ──────────────────
-  const loadStep = useCallback(async (s: number) => {
-    if (!matchId || !timeline) return;
+  const answerSteps = useMemo(
+    () => timeline?.steps.filter(item => item.event_type === 'AnswerEvaluated') ?? [],
+    [timeline],
+  );
+
+  // ── Carica la revisione della risposta selezionata ────────
+  const loadAnswer = useCallback(async (index: number) => {
+    const target = answerSteps[index];
+    if (!matchId || !target) return;
     setLoading(true); setError(null);
     try {
-      const data = await getReplayStep(matchId, s);
+      const data = await getReplayStep(matchId, target.step);
       setCurrentStep(data);
-      setStep(s);
+      setAnswerIndex(index);
     } catch (e) {
-      setError(localizeApiError(e instanceof Error ? e.message : t('stepLoadError', { step: s }), language));
+      setError(localizeApiError(e instanceof Error ? e.message : t('stepLoadError', { step: target.step }), language));
     } finally {
       setLoading(false);
     }
-  }, [matchId, timeline, language, t]);
+  }, [matchId, answerSteps, language, t]);
 
-  // Carica il primo step quando la timeline è disponibile
+  // Carica la prima risposta valutata
   useEffect(() => {
-    if (timeline && timeline.total_steps > 0) loadStep(1);
-  }, [timeline, loadStep]);
+    if (answerSteps.length > 0) loadAnswer(0);
+  }, [answerSteps, loadAnswer]);
 
-  // Keyboard navigation
+  // Navigazione con le frecce della tastiera
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (!timeline) return;
-      if (e.key === 'ArrowLeft'  && step > 1)                      loadStep(step - 1);
-      if (e.key === 'ArrowRight' && step < timeline.total_steps)    loadStep(step + 1);
+      if (e.key === 'ArrowLeft' && answerIndex > 0) loadAnswer(answerIndex - 1);
+      if (e.key === 'ArrowRight' && answerIndex < answerSteps.length - 1) loadAnswer(answerIndex + 1);
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [step, timeline, loadStep]);
+  }, [answerIndex, answerSteps.length, loadAnswer]);
 
-  const totalSteps = timeline?.total_steps ?? 0;
-  const rankLabels = ['1', '2', '3', '4'];
+  const totalAnswers = answerSteps.length;
   const answerReview = currentStep?.current_event.event_type === 'AnswerEvaluated' ? currentStep : null;
+  const challenge = answerReview?.challenge
+    ? localizeChallenge(answerReview.challenge, language)
+    : null;
+  const selectedOptionId = typeof answerReview?.current_event.payload.selected_option === 'string'
+    ? answerReview.current_event.payload.selected_option
+    : null;
+  const selectedOption = challenge?.options.find(option => option.id === selectedOptionId);
+  const correctOption = challenge?.options.find(option => option.id === challenge.correct_option);
+  const isCorrect = answerReview?.current_event.payload.is_correct === true;
 
   // ══════════════════════════════════════════════════════════
   //  RENDER
@@ -92,11 +105,6 @@ export default function DebriefingPage() {
             Pattern <span>Arena</span>
           </Link>
           <span className="badge badge-finished">{t('debriefing')}</span>
-          {currentStep && !answerReview && (
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-              {currentStep.title}
-            </span>
-          )}
           <div style={{ flex: 1 }} />
           <Link to={`/arena/${matchId}`} className="btn btn-ghost" style={{ fontSize: '0.85rem' }}>
             {t('backToArena')}
@@ -124,123 +132,82 @@ export default function DebriefingPage() {
       {!initLoading && timeline && (
         <main style={{ flex: 1, padding: '1.5rem 0' }}>
           <div className="container">
-
-            {/* ── Barra navigazione ────────────────────── */}
-            <div className="card mb-2">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-                {/* Pulsanti navigazione */}
-                <button
-                  className="btn btn-ghost"
-                  onClick={() => loadStep(step - 1)}
-                  disabled={step <= 1 || loading}
-                  title={t('previousStep')}
-                >
-                  {t('previous')}
-                </button>
-
-                {/* Slider */}
-                <div style={{ flex: 1, minWidth: 200 }}>
-                  <input
-                    type="range" min={1} max={totalSteps} value={step}
-                    onChange={e => loadStep(Number(e.target.value))}
-                    style={{ width: '100%' }}
-                    disabled={loading}
-                  />
-                </div>
-
-                <button
-                  className="btn btn-ghost"
-                  onClick={() => loadStep(step + 1)}
-                  disabled={step >= totalSteps || loading}
-                  title={t('nextStep')}
-                >
-                  {t('next')}
-                </button>
-
-                <div style={{ textAlign: 'right', minWidth: 125 }}>
-                  <div style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
-                    {loading ? '…' : t('eventCount', { current: step, total: totalSteps })}
-                  </div>
-                </div>
-              </div>
-
-              {currentStep && !answerReview && (
-                <p className="text-muted" style={{ marginTop: '0.75rem', fontSize: '0.9rem' }}>
-                  {localizeEventText(
-                    currentStep.current_event.event_type,
-                    currentStep.current_event.payload,
-                    currentStep.current_event.description,
-                    language,
-                    'description',
-                  )}
-                </p>
-              )}
-            </div>
-
-            {/* ── Corpo del debriefing (2 colonne) ─────── */}
-            {currentStep && (
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: answerReview ? 'repeat(2, minmax(0, 1fr))' : '1fr',
-                gap: '1.5rem',
-                alignItems: 'start',
-              }}>
-
-                {/* ── Colonna sinistra: Stato al passo N ── */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-
-                  {/* Classifica parziale */}
-                  <div className="card">
-                    <p className="card-title">{t('leaderboardAtStep')}</p>
-                    {currentStep.leaderboard.length > 0 ? (
-                      <ul className="leaderboard-list">
-                        {currentStep.leaderboard.map((team, i) => (
-                          <li key={team.team_id} className={`leaderboard-item rank-${i + 1}`}>
-                            <span className="rank-badge">{rankLabels[i] ?? `${i + 1}.`}</span>
-                            <div style={{ flex: 1 }}>
-                              <div className="team-name">{team.team_name}</div>
-                              <div className="team-correct text-muted">{team.correct_answers} {t('correctAnswers')}</div>
-                            </div>
-                            <div className="team-score">{team.score} pt</div>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-muted" style={{ fontSize: '0.85rem' }}>{t('noTeamsYet')}</p>
-                    )}
-                  </div>
-
-                </div>
-
-                {answerReview && (
-                  <div className="card">
-                    <p
-                      className="card-title"
-                      style={{ color: answerReview.current_event.payload.is_correct === true ? 'var(--success)' : 'var(--error)' }}
+            {totalAnswers === 0 ? (
+              <div className="card text-center">{t('noAnswersToReview')}</div>
+            ) : (
+              <>
+                <div className="card mb-2">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+                    <button
+                      className="btn btn-ghost"
+                      onClick={() => loadAnswer(answerIndex - 1)}
+                      disabled={answerIndex <= 0 || loading}
+                      title={t('previous')}
                     >
-                      {answerReview.current_event.payload.is_correct === true ? t('answerCorrect') : t('answerIncorrect')}
+                      {t('previous')}
+                    </button>
+                    <div style={{ flex: 1, minWidth: 160 }}>
+                      <input
+                        type="range"
+                        min={0}
+                        max={totalAnswers - 1}
+                        value={answerIndex}
+                        onChange={e => loadAnswer(Number(e.target.value))}
+                        style={{ width: '100%' }}
+                        disabled={loading}
+                      />
+                    </div>
+                    <button
+                      className="btn btn-ghost"
+                      onClick={() => loadAnswer(answerIndex + 1)}
+                      disabled={answerIndex >= totalAnswers - 1 || loading}
+                      title={t('next')}
+                    >
+                      {t('next')}
+                    </button>
+                    <strong style={{ minWidth: 110, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                      {loading ? '…' : t('answerCount', { current: answerIndex + 1, total: totalAnswers })}
+                    </strong>
+                  </div>
+                </div>
+
+                {answerReview && challenge && (
+                  <div className="card">
+                    <p className="card-title">{t('question')}</p>
+                    <p style={{ lineHeight: 1.6 }}>{challenge.scenario_text}</p>
+                    {challenge.code_snippet && <pre className="code-block">{challenge.code_snippet}</pre>}
+
+                    <hr className="divider" />
+
+                    <p className="card-title">
+                      {t('answerForTeam', {
+                        team: String(answerReview.current_event.payload.team_name ?? '?'),
+                      })}
                     </p>
                     <p>
                       {t('yourAnswer')}{' '}
-                      <strong>
-                        {typeof answerReview.current_event.payload.selected_option === 'string'
-                          ? t('option', { option: answerReview.current_event.payload.selected_option })
-                          : t('noAnswer')}
+                      <strong style={{ color: isCorrect ? 'var(--success)' : 'var(--error)' }}>
+                        {selectedOption
+                          ? `${selectedOption.id}. ${selectedOption.label}`
+                          : selectedOptionId
+                            ? t('option', { option: selectedOptionId })
+                            : t('noAnswer')}
                       </strong>
+                      {' — '}{isCorrect ? t('answerCorrect') : t('answerIncorrect')}
                     </p>
-                    {answerReview.challenge?.correct_option && (
+                    {!isCorrect && correctOption && (
                       <p className="mt-1">
                         {t('correctAnswer')}{' '}
-                        <strong className="text-success">
-                          {t('option', { option: answerReview.challenge.correct_option })}
-                        </strong>
+                        <strong className="text-success">{correctOption.id}. {correctOption.label}</strong>
                       </p>
                     )}
                   </div>
                 )}
-              </div>
+                {answerReview && !challenge && (
+                  <div className="card text-center">{t('noQuestionAvailable')}</div>
+                )}
+              </>
             )}
-
           </div>
         </main>
       )}
